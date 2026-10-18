@@ -3,15 +3,15 @@ import PaginaCategoria from '../../components/categorias/PaginaCategoria';
 export default function PromocoesPage() {
   return (
     <PaginaCategoria
-      titulo="Promoções"
-      descricao="Ofertas, descontos e oportunidades dos comércios da sua cidade."
+      titulo="Comércio Local"
+      descricao="Descubra as novidades e ofertas dos comércios da sua cidade. Quer divulgar? Publique gratuitamente até 2 vezes por mês."
       categoriaBanco="Promoções"
       corHero="from-orange-600 to-red-700"
       imagemHero="/images/categorias/promocoes.png"
       imagemPadrao="/images/categorias/promocoes.png"
       corDestaque="bg-orange-600"
-      placeholderBusca="Pesquisar promoção, produto ou estabelecimento..."
-      textoVazio="Ainda não existem promoções disponíveis."
+      placeholderBusca="Pesquisar comércio, produto, serviço ou estabelecimento..."
+      textoVazio="Ainda não existem anúncios disponíveis nesta categoria."
     />
   );
 }

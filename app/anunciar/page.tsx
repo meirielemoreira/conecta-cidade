@@ -1112,12 +1112,12 @@ buttonClass:
     const gratuito = nomePlano === 'Gratuito';
 
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10 text-slate-800">
+      <main className="flex min-h-[70vh] items-center justify-center bg-slate-100 px-4 py-10 text-slate-800">
         <section className="w-full max-w-lg rounded-2xl border border-orange-200 bg-white p-6 text-center shadow-lg sm:p-8">
           <div className="mx-auto inline-flex rounded-full bg-orange-100 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wide text-orange-700">
             Plano {nomePlano}
           </div>
-          <h1 className="mt-4 text-2xl font-black leading-tight text-slate-900 sm:text-3xl">
+          <h1 className="mt-4 text-2xl font-black leading-tight text-[#1E3A5F] sm:text-3xl">
             {gratuito ? 'Vamos começar seu anúncio gratuito!' : 'Vamos começar seu anúncio!'}
           </h1>
           <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -1389,13 +1389,13 @@ className={`relative flex min-h-[145px] flex-col justify-between rounded-xl bord
                             categoria.nome
                           }
                         >
-                          {categoria.nome}
+                          {categoria.nome === 'Promoções' ? 'Comércio Local' : categoria.nome}
                         </option>
                       )
                     )}
                   </select>
                   <p className="mt-1.5 text-xs text-slate-500">
-                    Disponível para Morar & Construir, Motores & Rodas, Promoções e Onde é o Rolê?.
+                    Disponível para Morar & Construir, Motores & Rodas, Comércio Local e Onde é o Rolê?.
                   </p>
                 </div>
                 <div>

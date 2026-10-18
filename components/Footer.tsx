@@ -82,7 +82,7 @@ export default function Footer() {
               </FooterLink>
 
               <FooterLink href="/promocoes">
-                Promoções
+                Comércio Local
               </FooterLink>
 
               <FooterLink href="/direto-do-produtor">

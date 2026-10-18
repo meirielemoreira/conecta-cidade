@@ -76,13 +76,13 @@ const categoriasNovidades: CategoriaNovidade[] = [
     imagemPadrao: '/images/categorias/motores-rodas.png',
   },
   {
-    nome: 'Promoções',
-    categoriaBanco: 'Promoções',
-    rota: '/promocoes',
-    faixa: 'PROMOÇÕES',
-    corFaixa: 'bg-orange-500',
-    imagemPadrao: '/images/categorias/promocoes.png',
-  },
+  nome: 'Comércio Local',
+  categoriaBanco: 'Promoções',
+  rota: '/promocoes',
+  faixa: 'COMÉRCIO LOCAL',
+  corFaixa: 'bg-orange-500',
+  imagemPadrao: '/images/categorias/promocoes.png',
+},
   {
     nome: 'Direto do Produtor',
     categoriaBanco: 'Direto do Produtor',
@@ -511,7 +511,7 @@ export default function Home() {
         </h1>
 
         <p className="max-w-2xl mx-auto lg:mx-0 text-base sm:text-lg text-white/90 mt-4 leading-relaxed">
-          Anuncie e encontre imóveis, carros, serviços, promoções e produtos de produtores locais.
+          Anuncie e encontre imóveis, veículos, serviços, comércios locais e produtos direto do produtor.
         </p>
 
         <form

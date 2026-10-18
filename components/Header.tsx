@@ -16,10 +16,10 @@ const menuItems = [
     label: 'Motores & Rodas',
     href: '/motores-rodas',
   },
-  {
-    label: 'Promoções',
-    href: '/promocoes',
-  },
+ {
+  label: 'Comércio Local',
+  href: '/promocoes',
+},
   {
     label: 'Direto do Produtor',
     href: '/direto-do-produtor',
