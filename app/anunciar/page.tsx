@@ -1669,14 +1669,9 @@ className={`relative flex min-h-[145px] flex-col justify-between rounded-xl bord
               </form>
             </div>
           </section>
-    {/* CARD AGENDA LOCAL */}
-<section className="lg:col-span-4">
+   {/* CARD AGENDA LOCAL */}
+<section className="lg:col-span-4 lg:mt-8">
   <div className="rounded-2xl border border-orange-300 bg-white p-4 shadow-lg md:p-6">
-    <img
-      src="/agenda-profissionais.jpg"
-      alt="Profissionais locais"
-      className="mb-4 h-40 w-full rounded-xl object-cover"
-    />
     <FaixaCard
       texto="Agenda Local"
       classe="bg-orange-600"
@@ -1684,6 +1679,11 @@ className={`relative flex min-h-[145px] flex-col justify-between rounded-xl bord
     <h2 className="mt-4 text-center text-lg font-black uppercase leading-tight text-slate-900 md:text-xl">
       Seu trabalho merece ser encontrado!
     </h2>
+    <img
+      src="/agenda-profissionais.jpg"
+      alt="Profissionais locais"
+      className="mt-4 h-40 w-full rounded-xl object-cover"
+    />
     <p className="mt-3 text-sm leading-relaxed text-slate-700">
       Divulgue sua profissão, empresa ou serviço e aumente suas oportunidades de ser encontrado por moradores da sua cidade e da região.
     </p>
@@ -1706,13 +1706,8 @@ className={`relative flex min-h-[145px] flex-col justify-between rounded-xl bord
 </section>
 
 {/* CARD DIRETO DO PRODUTOR */}
-<section className="lg:col-span-3">
+<section className="lg:col-span-3 lg:mt-8">
   <div className="rounded-2xl border border-emerald-300 bg-white p-4 shadow-lg md:p-6">
-    <img
-      src="/produtor-alimentos.jpg"
-      alt="Produtos da roça e artesanato"
-      className="mb-4 h-40 w-full rounded-xl object-cover"
-    />
     <FaixaCard
       texto="Direto do Produtor"
       classe="bg-emerald-600"
@@ -1720,6 +1715,11 @@ className={`relative flex min-h-[145px] flex-col justify-between rounded-xl bord
     <h2 className="mt-4 text-center text-lg font-black leading-tight text-slate-900 md:text-xl">
       Quem produz merece ser valorizado!
     </h2>
+    <img
+      src="/produtor-alimentos.jpg"
+      alt="Produtos da roça e artesanato"
+      className="mt-4 h-40 w-full rounded-xl object-cover"
+    />
     <p className="mt-3 text-sm leading-relaxed text-slate-700">
       Mostre seus produtos, alimentos artesanais ou trabalhos manuais para moradores da sua cidade e de cidades próximas.
     </p>

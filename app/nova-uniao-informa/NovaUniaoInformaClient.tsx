@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import InformativoCard, {
   Informativo,
@@ -8,6 +8,20 @@ import InformativoCard, {
 import { supabase } from '../../lib/supabase';
 
 const TABELA = 'nova_uniao_informa';
+
+type NoticiaCidade = {
+  id: string;
+  titulo: string;
+  cidade: string;
+  resumo: string | null;
+  fonte: string | null;
+  imagem_url: string | null;
+  link_original: string;
+  ativo: boolean;
+  data_inicio: string | null;
+  data_fim: string | null;
+  created_at: string;
+};
 
 type Cidade = {
   id: string;
@@ -56,6 +70,11 @@ function NovaUniaoInformaConteudo() {
   const searchParams = useSearchParams();
 
   const cidadeUrl = searchParams.get('cidade') || '';
+
+  const [noticias, setNoticias] = useState<NoticiaCidade[]>([]);
+  const [carregandoNoticias, setCarregandoNoticias] = useState(true);
+  const [erroNoticias, setErroNoticias] = useState('');
+  const trilhoNoticias = useRef<HTMLDivElement>(null);
 
   const [informativos, setInformativos] = useState<
     Informativo[]
@@ -149,6 +168,45 @@ function NovaUniaoInformaConteudo() {
 
     void carregarInformativos();
   }, [cidadeSelecionada]);
+
+  useEffect(() => {
+    const carregarNoticias = async () => {
+      setCarregandoNoticias(true);
+      setErroNoticias('');
+      const agora = new Date().toISOString();
+      let consulta = supabase
+        .from('noticias_cidades')
+        .select('id, titulo, cidade, resumo, fonte, imagem_url, link_original, ativo, data_inicio, data_fim, created_at')
+        .eq('ativo', true)
+        .or(`data_inicio.is.null,data_inicio.lte.${agora}`)
+        .or(`data_fim.is.null,data_fim.gte.${agora}`);
+
+      if (cidadeSelecionada) consulta = consulta.eq('cidade', cidadeSelecionada);
+
+      const { data, error } = await consulta
+        .order('created_at', { ascending: false })
+        .limit(8);
+
+      if (error) {
+        console.error('Erro ao carregar notícias:', error);
+        setErroNoticias('Não foi possível carregar as notícias no momento.');
+        setNoticias([]);
+      } else {
+        setNoticias((data || []) as NoticiaCidade[]);
+      }
+      setCarregandoNoticias(false);
+    };
+
+    void carregarNoticias();
+  }, [cidadeSelecionada]);
+
+  const moverNoticias = (direcao: -1 | 1) => {
+    const trilho = trilhoNoticias.current;
+    if (!trilho) return;
+    const cartao = trilho.querySelector<HTMLElement>('[data-noticia-card]');
+    const distancia = cartao ? cartao.offsetWidth + 16 : 260;
+    trilho.scrollBy({ left: distancia * direcao, behavior: 'smooth' });
+  };
 
   const alterarCidade = (novaCidade: string) => {
     setCidadeSelecionada(novaCidade);
@@ -385,6 +443,51 @@ function NovaUniaoInformaConteudo() {
         </div>
       </section>
 
+      <section aria-labelledby="titulo-noticias-cidades" className="border-b border-slate-200 bg-white px-6 py-10 md:py-12">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-[0.15em] text-orange-600">Acompanhe sua região</p>
+              <h2 id="titulo-noticias-cidades" className="mt-1 text-2xl font-black text-slate-900 md:text-3xl">Notícias das Cidades</h2>
+              <p className="mt-2 text-sm text-slate-600">Publicações de fontes externas. Acesse a notícia original para saber mais.</p>
+            </div>
+            {noticias.length > 0 && (
+              <div className="flex gap-2">
+                <button type="button" aria-label="Ver notícias anteriores" onClick={() => moverNoticias(-1)} className="rounded-full border border-slate-300 bg-white px-4 py-2 font-bold text-slate-800 hover:bg-slate-100">←</button>
+                <button type="button" aria-label="Ver próximas notícias" onClick={() => moverNoticias(1)} className="rounded-full border border-slate-300 bg-white px-4 py-2 font-bold text-slate-800 hover:bg-slate-100">→</button>
+              </div>
+            )}
+          </div>
+          {erroNoticias && <p role="alert" className="text-sm text-red-700">{erroNoticias}</p>}
+          {carregandoNoticias ? (
+            <p className="py-6 text-sm text-slate-600">Carregando notícias...</p>
+          ) : noticias.length === 0 ? (
+            <p className="rounded-2xl border border-dashed border-slate-200 px-5 py-7 text-sm text-slate-500">Nenhuma notícia disponível no momento.</p>
+          ) : (
+            <div ref={trilhoNoticias} className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4" aria-label="Carrossel de notícias das cidades">
+              {noticias.map((noticia) => (
+                <article key={noticia.id} data-noticia-card className="flex w-[220px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:w-[235px] lg:w-[calc((100%-64px)/5)]">
+                  <div className="flex h-32 items-center justify-center bg-slate-100">
+                    {noticia.imagem_url ? (
+                      <img src={noticia.imagem_url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    ) : (
+                      <span className="px-4 text-center text-sm font-bold text-slate-400">Notícias da região</span>
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col p-4">
+                    <p className="text-xs font-bold uppercase tracking-wide text-orange-700">{noticia.cidade}</p>
+                    <h3 className="mt-2 line-clamp-3 text-sm font-extrabold leading-snug text-slate-900">{noticia.titulo}</h3>
+                    {noticia.resumo && <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-600">{noticia.resumo}</p>}
+                    {noticia.fonte && <p className="mt-3 text-xs text-slate-500">Fonte: {noticia.fonte}</p>}
+                    <a href={noticia.link_original} target="_blank" rel="noopener noreferrer" className="mt-auto pt-4 text-sm font-bold text-blue-700 underline underline-offset-2 hover:text-blue-900">Ver publicação original ↗</a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
       <section className="px-6 py-12 md:py-16">
         <div className="mx-auto max-w-7xl">
           <div className="mb-8">
@@ -442,7 +545,7 @@ function NovaUniaoInformaConteudo() {
                     </h3>
                   </div>
 
-                  <div className="grid gap-7 md:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                     {destaques.map(
                       (informativo) => (
                         <InformativoCard
@@ -463,7 +566,7 @@ function NovaUniaoInformaConteudo() {
                     </h3>
                   )}
 
-                  <div className="grid gap-7 md:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                     {demais.map(
                       (informativo) => (
                         <InformativoCard

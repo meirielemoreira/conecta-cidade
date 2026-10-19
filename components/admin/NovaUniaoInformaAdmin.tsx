@@ -17,6 +17,7 @@ type Informativo = {
   id: string;
   titulo: string;
   categoria: string | null;
+  cidade: string | null;
   resumo: string | null;
   descricao: string | null;
   imagem_url: string | null;
@@ -35,6 +36,7 @@ type Informativo = {
 type FormularioInformativo = {
   titulo: string;
   categoria: string;
+  cidade: string;
   descricao: string;
   imagem_url: string;
   link_url: string;
@@ -52,6 +54,7 @@ type TipoMensagem = 'sucesso' | 'erro' | '';
 const formularioInicial: FormularioInformativo = {
   titulo: '',
   categoria: 'Comunicado',
+  cidade: '',
   descricao: '',
   imagem_url: '',
   link_url: '',
@@ -76,6 +79,18 @@ const categoriasDisponiveis = [
   'Educação',
   'Serviço Público',
   'Outro',
+];
+
+const cidadesDisponiveis = [
+  'Barão de Cocais',
+  'Bom Jesus do Amparo',
+  'Caeté',
+  'Itabira',
+  'Jaboticatubas',
+  'Nova União',
+  'Santa Bárbara',
+  'São Gonçalo do Rio Abaixo',
+  'Taquaraçu de Minas',
 ];
 
 function obterDataAtual(): string {
@@ -478,6 +493,10 @@ export default function NovaUniaoInformaAdmin() {
       return 'O título deve ter pelo menos 3 caracteres.';
     }
 
+    if (!formulario.cidade.trim()) {
+      return 'Selecione a cidade do informativo.';
+    }
+
     if (!formulario.descricao.trim()) {
       return 'Informe a descrição.';
     }
@@ -539,6 +558,8 @@ export default function NovaUniaoInformaAdmin() {
 
   categoria:
     formulario.categoria?.trim() || 'Comunicado',
+
+  cidade: formulario.cidade.trim(),
 
   resumo: formulario.descricao.trim(),
 
@@ -655,6 +676,7 @@ export default function NovaUniaoInformaAdmin() {
     setFormulario({
       titulo: informativo.titulo,
       categoria: informativo.categoria || 'Comunicado',
+      cidade: informativo.cidade || '',
       descricao:
         informativo.resumo ||
         informativo.descricao ||
@@ -981,6 +1003,30 @@ export default function NovaUniaoInformaAdmin() {
                 </select>
               </Campo>
             </div>
+
+            <Campo>
+              <Rotulo htmlFor="cidade">Cidade *</Rotulo>
+              <select
+                id="cidade"
+                value={formulario.cidade}
+                onChange={(event) => atualizarCampo('cidade', event.target.value)}
+                required
+                className={classeCampo}
+              >
+                <option value="">Selecione a cidade</option>
+                {formulario.cidade && !cidadesDisponiveis.includes(formulario.cidade) && (
+                  <option value={formulario.cidade}>{formulario.cidade}</option>
+                )}
+                {cidadesDisponiveis.map((cidade) => (
+                  <option key={cidade} value={cidade}>
+                    {cidade}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-slate-500">
+                O informativo será associado à cidade selecionada.
+              </p>
+            </Campo>
 
             <Campo>
               <div className="flex items-center justify-between gap-4">
@@ -1485,6 +1531,10 @@ export default function NovaUniaoInformaAdmin() {
                       </p>
 
                       <div className="mt-5 space-y-2 rounded-2xl bg-slate-50 p-4 text-xs text-slate-600">
+                        <p>
+                          <strong className="text-slate-800">Cidade:</strong>{' '}
+                          {informativo.cidade || 'Não informada'}
+                        </p>
                         <p>
                           <strong className="text-slate-800">
                             Publicação:

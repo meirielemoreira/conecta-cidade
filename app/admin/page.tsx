@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import AgendaAdmin from '../../components/admin/AgendaAdmin';
 import AnunciosAdmin from '../../components/admin/AnunciosAdmin';
 import BannersHomeAdmin from '../../components/admin/BannersHomeAdmin';
+import ConectaNoticiasAdmin from '../../components/admin/ConectaNoticiasAdmin';
 import DiretoProdutorAdmin from '../../components/admin/DiretoProdutorAdmin';
 import FinanceiroAdmin from '../../components/admin/FinanceiroAdmin';
 import NovaUniaoInformaAdmin from '../../components/admin/NovaUniaoInformaAdmin';
@@ -15,6 +16,7 @@ type Aba =
   | 'informativos'
   | 'produtores'
   | 'banners'
+  | 'noticias'
   | 'financeiro';
 
 export default function AdminPage() {
@@ -462,7 +464,7 @@ export default function AdminPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 bg-white border border-slate-200 rounded-3xl overflow-hidden mb-8 shadow-sm">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-7 bg-white border border-slate-200 rounded-3xl overflow-hidden mb-8 shadow-sm">
           <button
             type="button"
             onClick={() =>
@@ -533,6 +535,17 @@ export default function AdminPage() {
 </button>
           <button
             type="button"
+            onClick={() => setActiveTab('noticias')}
+            className={`py-5 px-4 font-semibold transition-colors ${
+              activeTab === 'noticias'
+                ? 'bg-blue-50 text-blue-700 border-b-4 border-blue-600'
+                : 'text-slate-500 hover:bg-slate-50'
+            }`}
+          >
+            Conecta Notícias
+          </button>
+          <button
+            type="button"
             onClick={() =>
               setActiveTab('financeiro')
             }
@@ -573,6 +586,9 @@ export default function AdminPage() {
 {activeTab === 'banners' && (
   <BannersHomeAdmin />
 )}
+          {activeTab === 'noticias' && (
+            <ConectaNoticiasAdmin key={`noticias-${atualizacao}`} />
+          )}
           {activeTab === 'financeiro' && (
             <FinanceiroAdmin
               key={`financeiro-${atualizacao}`}
