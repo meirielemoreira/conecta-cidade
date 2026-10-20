@@ -74,6 +74,38 @@ const BUCKET = 'imagens-anuncios';
 const PASTA = 'conecta-noticias';
 const MAX_IMAGEM = 8 * 1024 * 1024;
 const TIPOS_IMAGEM = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+const CHAVE_RASCUNHO = 'conecta-cidade:noticias:rascunho:v1';
+
+function chaveRascunho(id: string | null) {
+  return `${CHAVE_RASCUNHO}:${id ?? 'nova'}`;
+}
+
+function lerRascunho(id: string | null): Formulario | null {
+  try {
+    const texto = window.localStorage.getItem(chaveRascunho(id));
+    if (!texto) return null;
+    const dados: unknown = JSON.parse(texto);
+    if (!dados || typeof dados !== 'object') return null;
+    const objeto = dados as Record<string, unknown>;
+    if (!Object.keys(VAZIO).every(chave => typeof objeto[chave] === typeof VAZIO[chave as keyof Formulario])) return null;
+    return { ...VAZIO, ...objeto } as Formulario;
+  } catch {
+    return null;
+  }
+}
+
+function gravarRascunho(id: string | null, dados: Formulario) {
+  try {
+    window.localStorage.setItem(chaveRascunho(id), JSON.stringify(dados));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function limparRascunho(id: string | null) {
+  try { window.localStorage.removeItem(chaveRascunho(id)); } catch { /* armazenamento indisponível */ }
+}
 
 function caminhoImagem(url: string) {
   const prefixo = `/storage/v1/object/public/${BUCKET}/`;
@@ -101,6 +133,7 @@ export default function ConectaNoticiasAdmin() {
   const [idEdicao, setIdEdicao] = useState<string | null>(null);
   const [form, setForm] = useState<Formulario>({ ...VAZIO });
   const [arquivo, setArquivo] = useState<File | null>(null);
+  const [avisoRascunho, setAvisoRascunho] = useState('');
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -118,28 +151,41 @@ export default function ConectaNoticiasAdmin() {
     setIdEdicao(null);
     setForm({ ...VAZIO });
     setArquivo(null);
+    setAvisoRascunho('');
   };
 
   const novo = () => {
-    setErro(''); setMensagem(''); fechar(); setFormularioAberto(true);
+    setErro(''); setMensagem(''); fechar();
+    const rascunho = lerRascunho(null);
+    if (rascunho) {
+      setForm(rascunho);
+      setAvisoRascunho('Rascunho anterior recuperado automaticamente.');
+    }
+    setFormularioAberto(true);
   };
 
   const editar = (noticia: Noticia) => {
     setErro(''); setMensagem(''); setArquivo(null);
     setIdEdicao(noticia.id);
-    setForm({
+    const rascunho = lerRascunho(noticia.id);
+    setForm(rascunho ?? {
       titulo: noticia.titulo, cidade: noticia.cidade,
       resumo: noticia.resumo ?? '', fonte: noticia.fonte ?? '',
       link_original: noticia.link_original, imagem_url: noticia.imagem_url ?? '',
       ativo: noticia.ativo, data_inicio: dataLocal(noticia.data_inicio),
       data_fim: dataLocal(noticia.data_fim),
     });
+    setAvisoRascunho(rascunho ? 'Rascunho desta notícia recuperado automaticamente.' : '');
     setFormularioAberto(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const campo = (chave: keyof Formulario, valor: string | boolean) => {
-    setForm(atual => ({ ...atual, [chave]: valor }));
+    const proximo = { ...form, [chave]: valor };
+    setForm(proximo);
+    setAvisoRascunho(gravarRascunho(idEdicao, proximo)
+      ? 'Rascunho guardado automaticamente neste navegador.'
+      : 'O navegador não permitiu guardar o rascunho. Evite sair desta página antes de salvar.');
   };
 
   const selecionarImagem = (event: ChangeEvent<HTMLInputElement>) => {
@@ -213,6 +259,7 @@ export default function ConectaNoticiasAdmin() {
       if (resultado.error) throw resultado.error;
       salvo = true;
       if (idEdicao && novaImagem && form.imagem_url) await removerImagemPropria(form.imagem_url);
+      limparRascunho(idEdicao);
       fechar();
       await carregar();
       setMensagem(idEdicao ? 'Notícia atualizada com sucesso.' : 'Notícia cadastrada com sucesso.');
@@ -274,6 +321,8 @@ export default function ConectaNoticiasAdmin() {
       {formularioAberto && (
         <form onSubmit={salvar} className="space-y-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
           <h3 className="text-xl font-bold text-slate-900">{idEdicao ? 'Editar notícia' : 'Cadastrar notícia'}</h3>
+          <p className="text-sm text-slate-600">Os campos de texto são guardados neste navegador enquanto você preenche. Arquivos de imagem precisam ser selecionados novamente após atualizar a página.</p>
+          {avisoRascunho && <p role="status" className="rounded-xl bg-blue-50 p-3 text-sm text-blue-800">{avisoRascunho}</p>}
           <div>
             <label className={labelClass}>Título da notícia *</label>
             <input className={inputClass} required maxLength={180} value={form.titulo}

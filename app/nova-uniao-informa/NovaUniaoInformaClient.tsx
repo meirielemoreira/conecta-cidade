@@ -75,6 +75,8 @@ function NovaUniaoInformaConteudo() {
   const [carregandoNoticias, setCarregandoNoticias] = useState(true);
   const [erroNoticias, setErroNoticias] = useState('');
   const trilhoNoticias = useRef<HTMLDivElement>(null);
+  const [pausarRotacao, setPausarRotacao] = useState(false);
+  const [imagemComErro, setImagemComErro] = useState<Record<string, boolean>>({});
 
   const [informativos, setInformativos] = useState<
     Informativo[]
@@ -185,7 +187,7 @@ function NovaUniaoInformaConteudo() {
 
       const { data, error } = await consulta
         .order('created_at', { ascending: false })
-        .limit(8);
+        .limit(100);
 
       if (error) {
         console.error('Erro ao carregar notícias:', error);
@@ -207,6 +209,24 @@ function NovaUniaoInformaConteudo() {
     const distancia = cartao ? cartao.offsetWidth + 16 : 260;
     trilho.scrollBy({ left: distancia * direcao, behavior: 'smooth' });
   };
+
+  // O carrossel só gira quando há conteúdo fora da área visível.
+  // A pausa evita que o movimento atrapalhe quem está lendo ou usando as setas.
+  useEffect(() => {
+    if (pausarRotacao || noticias.length < 2 || carregandoNoticias) return;
+
+    const intervalo = window.setInterval(() => {
+      const trilho = trilhoNoticias.current;
+      if (!trilho || trilho.scrollWidth <= trilho.clientWidth + 2) return;
+
+      const cartao = trilho.querySelector<HTMLElement>('[data-noticia-card]');
+      const distancia = cartao ? cartao.offsetWidth + 16 : 260;
+      const chegouAoFim = trilho.scrollLeft + trilho.clientWidth >= trilho.scrollWidth - 4;
+      trilho.scrollTo({ left: chegouAoFim ? 0 : trilho.scrollLeft + distancia, behavior: 'smooth' });
+    }, 6000);
+
+    return () => window.clearInterval(intervalo);
+  }, [pausarRotacao, noticias.length, carregandoNoticias]);
 
   const alterarCidade = (novaCidade: string) => {
     setCidadeSelecionada(novaCidade);
@@ -464,14 +484,18 @@ function NovaUniaoInformaConteudo() {
           ) : noticias.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-slate-200 px-5 py-7 text-sm text-slate-500">Nenhuma notícia disponível no momento.</p>
           ) : (
-            <div ref={trilhoNoticias} className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4" aria-label="Carrossel de notícias das cidades">
+            <div ref={trilhoNoticias} className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4" aria-label="Carrossel de notícias das cidades" onMouseEnter={() => setPausarRotacao(true)} onMouseLeave={() => setPausarRotacao(false)} onFocusCapture={() => setPausarRotacao(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPausarRotacao(false); }} onTouchStart={() => setPausarRotacao(true)} onTouchEnd={() => setPausarRotacao(false)}>
               {noticias.map((noticia) => (
                 <article key={noticia.id} data-noticia-card className="flex w-[220px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:w-[235px] lg:w-[calc((100%-64px)/5)]">
                   <div className="flex h-32 items-center justify-center bg-slate-100">
-                    {noticia.imagem_url ? (
-                      <img src={noticia.imagem_url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    {noticia.imagem_url && !imagemComErro[noticia.id] ? (
+                      <img src={noticia.imagem_url} alt="" loading="lazy" onError={() => setImagemComErro(atual => ({ ...atual, [noticia.id]: true }))} className="h-full w-full object-cover" />
                     ) : (
-                      <span className="px-4 text-center text-sm font-bold text-slate-400">Notícias da região</span>
+                      <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-blue-50 to-slate-100 px-3 text-center" aria-label="Imagem padrão do Informa Cidade">
+                        <span className="text-2xl" aria-hidden="true">▣</span>
+                        <span className="mt-1 text-xs font-black tracking-wide text-blue-900">INFORMA CIDADE</span>
+                        <span className="mt-1 text-[10px] font-semibold text-orange-700">NOTÍCIAS DA REGIÃO</span>
+                      </div>
                     )}
                   </div>
                   <div className="flex flex-1 flex-col p-4">
