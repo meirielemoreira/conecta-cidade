@@ -35,7 +35,7 @@ const VAZIO: Formulario = {
   imagem_url: '', ativo: true, data_inicio: '', data_fim: '',
 };
 
-const CIDADES = [
+const CIDADES_RESERVA = [
   'Barão de Cocais', 'Bom Jesus do Amparo', 'Caeté', 'Itabira',
   'Jaboticatubas', 'Nova União', 'Sabará', 'Santa Bárbara',
   'São Gonçalo do Rio Abaixo', 'Taquaraçu de Minas',
@@ -136,6 +136,7 @@ function ImagemNoticia({ src, alt, previa = false }: { src: string | null; alt: 
 
 export default function ConectaNoticiasAdmin() {
   const [noticias, setNoticias] = useState<Noticia[]>([]);
+  const [cidades, setCidades] = useState<string[]>(CIDADES_RESERVA);
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [ocupado, setOcupado] = useState<string | null>(null);
@@ -158,6 +159,22 @@ export default function ConectaNoticiasAdmin() {
   }, []);
 
   useEffect(() => { void carregar(); }, [carregar]);
+
+  useEffect(() => {
+    let montado = true;
+    const carregarCidades = async () => {
+      const { data, error } = await supabase.from('cidades')
+        .select('nome').eq('ativa', true).order('nome', { ascending: true });
+      if (!montado) return;
+      if (error) {
+        console.warn('Não foi possível carregar as cidades. Usando lista de reserva:', error.message);
+        return;
+      }
+      setCidades((data ?? []).map(item => item.nome).filter((nome): nome is string => typeof nome === 'string' && nome.length > 0));
+    };
+    void carregarCidades();
+    return () => { montado = false; };
+  }, []);
 
   const fechar = () => {
     setFormularioAberto(false);
@@ -358,7 +375,7 @@ export default function ConectaNoticiasAdmin() {
               <label className={labelClass}>Cidade *</label>
               <select className={inputClass} required value={form.cidade} onChange={e => campo('cidade', e.target.value)}>
                 <option value="">Selecione a cidade</option>
-                {CIDADES.map(cidade => <option key={cidade} value={cidade}>{cidade}</option>)}
+                {[...new Set([...cidades, ...(form.cidade ? [form.cidade] : [])])].sort((a, b) => a.localeCompare(b, 'pt-BR')).map(cidade => <option key={cidade} value={cidade}>{cidade}</option>)}
               </select>
             </div>
             <div>
