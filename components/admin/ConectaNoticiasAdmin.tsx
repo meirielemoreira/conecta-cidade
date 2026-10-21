@@ -122,6 +122,18 @@ function caminhoImagem(url: string) {
   }
 }
 
+function ImagemNoticia({ src, alt, previa = false }: { src: string | null; alt: string; previa?: boolean }) {
+  const [falhou, setFalhou] = useState(false);
+  useEffect(() => { setFalhou(false); }, [src]);
+  if (!src || falhou) return (
+    <div role="img" aria-label="Imagem padrão do Conecta Cidade" className={`${previa ? 'mt-3 h-36 max-w-full' : 'aspect-video w-full'} flex flex-col items-center justify-center rounded-xl bg-gradient-to-br from-blue-950 via-blue-800 to-sky-500 px-4 text-center text-white`}>
+      <span className="text-lg font-black tracking-wide">CONECTA CIDADE</span>
+      <span className="mt-1 text-xs font-bold uppercase tracking-widest text-orange-300">Notícias da região</span>
+    </div>
+  );
+  return <img src={src} alt={alt} loading="lazy" onError={() => setFalhou(true)} className={previa ? 'mt-3 h-36 max-w-full rounded-xl object-contain' : 'aspect-video w-full bg-slate-100 object-contain'} />;
+}
+
 export default function ConectaNoticiasAdmin() {
   const [noticias, setNoticias] = useState<Noticia[]>([]);
   const [carregando, setCarregando] = useState(true);
@@ -134,6 +146,7 @@ export default function ConectaNoticiasAdmin() {
   const [form, setForm] = useState<Formulario>({ ...VAZIO });
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [avisoRascunho, setAvisoRascunho] = useState('');
+  const [confirmandoSucesso, setConfirmandoSucesso] = useState(false);
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -152,6 +165,15 @@ export default function ConectaNoticiasAdmin() {
     setForm({ ...VAZIO });
     setArquivo(null);
     setAvisoRascunho('');
+  };
+
+  const cancelar = () => {
+    if (salvando || confirmandoSucesso) return;
+    const temAlteracoes = Object.keys(VAZIO).some(chave => form[chave as keyof Formulario] !== VAZIO[chave as keyof Formulario]);
+    if (temAlteracoes || arquivo) {
+      if (!window.confirm('Deseja sair da edição? O texto ficará disponível como rascunho neste navegador.')) return;
+    }
+    fechar();
   };
 
   const novo = () => {
@@ -260,13 +282,16 @@ export default function ConectaNoticiasAdmin() {
       salvo = true;
       if (idEdicao && novaImagem && form.imagem_url) await removerImagemPropria(form.imagem_url);
       limparRascunho(idEdicao);
-      fechar();
+      setConfirmandoSucesso(true);
+      setMensagem(idEdicao ? 'Notícia atualizada com sucesso. Retornando à lista em 3 segundos...' : 'Notícia cadastrada com sucesso. Retornando à lista em 3 segundos...');
       await carregar();
-      setMensagem(idEdicao ? 'Notícia atualizada com sucesso.' : 'Notícia cadastrada com sucesso.');
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      fechar();
     } catch (e) {
       if (novaImagem && !salvo) await removerImagemPropria(novaImagem);
       setErro(e instanceof Error ? e.message : 'Não foi possível salvar a notícia.');
     } finally {
+      setConfirmandoSucesso(false);
       setSalvando(false);
     }
   };
@@ -304,7 +329,7 @@ export default function ConectaNoticiasAdmin() {
           <div>
             <h2 className="text-2xl font-bold text-slate-900">Conecta Notícias</h2>
             <p className="mt-2 text-sm text-slate-600">
-              Notícias das cidades com link para a publicação original. A página pública mostrará até 8 notícias válidas.
+              Notícias das cidades com link para a publicação original. A página pública mostra as notícias válidas em um carrossel.
             </p>
           </div>
           {!formularioAberto && (
@@ -366,7 +391,7 @@ export default function ConectaNoticiasAdmin() {
             <p className="mt-2 text-xs text-slate-500">JPG, PNG, WEBP ou GIF, até 8 MB. O arquivo enviado tem prioridade sobre a URL.</p>
             {arquivo && <p className="mt-2 text-sm font-medium text-slate-700">Selecionada: {arquivo.name}</p>}
             {!arquivo && form.imagem_url && (
-              <img src={form.imagem_url} alt="Prévia da notícia" className="mt-3 h-36 max-w-full rounded-xl object-contain" />
+              <ImagemNoticia src={form.imagem_url} alt="Prévia da notícia" previa />
             )}
           </div>
           <div className="grid gap-5 md:grid-cols-2">
@@ -390,7 +415,7 @@ export default function ConectaNoticiasAdmin() {
               className="rounded-xl bg-orange-600 px-6 py-3 font-semibold text-white disabled:opacity-50">
               {salvando ? 'Salvando...' : 'Salvar notícia'}
             </button>
-            <button type="button" disabled={salvando} onClick={fechar}
+            <button type="button" disabled={salvando || confirmandoSucesso} onClick={cancelar}
               className="rounded-xl border border-slate-300 px-6 py-3 font-semibold text-slate-700 disabled:opacity-50">
               Cancelar
             </button>
@@ -406,12 +431,7 @@ export default function ConectaNoticiasAdmin() {
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {noticias.map(noticia => (
               <article key={noticia.id} className="overflow-hidden rounded-2xl border border-slate-200">
-                {noticia.imagem_url ? (
-                  <img src={noticia.imagem_url} alt={noticia.titulo} loading="lazy"
-                    className="aspect-video w-full bg-slate-100 object-contain" />
-                ) : (
-                  <div className="flex aspect-video items-center justify-center bg-slate-100 text-sm text-slate-500">Sem imagem</div>
-                )}
+                <ImagemNoticia src={noticia.imagem_url} alt={noticia.titulo} />
                 <div className="space-y-3 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
                     <span className="text-blue-700">{noticia.cidade}</span>
@@ -427,13 +447,13 @@ export default function ConectaNoticiasAdmin() {
                     <br />Fim: {noticia.data_fim ? new Date(noticia.data_fim).toLocaleString('pt-BR') : 'Sem limite'}
                   </p>
                   <div className="flex flex-wrap gap-2 pt-1">
-                    <button type="button" disabled={!!ocupado || salvando} onClick={() => editar(noticia)}
+                    <button type="button" disabled={!!ocupado || salvando || confirmandoSucesso} onClick={() => editar(noticia)}
                       className="rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Editar</button>
-                    <button type="button" disabled={!!ocupado || salvando} onClick={() => void alternarAtivo(noticia)}
+                    <button type="button" disabled={!!ocupado || salvando || confirmandoSucesso} onClick={() => void alternarAtivo(noticia)}
                       className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50">
                       {noticia.ativo ? 'Desativar' : 'Ativar'}
                     </button>
-                    <button type="button" disabled={!!ocupado || salvando} onClick={() => void excluir(noticia)}
+                    <button type="button" disabled={!!ocupado || salvando || confirmandoSucesso} onClick={() => void excluir(noticia)}
                       className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-50">
                       {ocupado === noticia.id ? 'Aguarde...' : 'Excluir'}
                     </button>
