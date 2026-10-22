@@ -347,228 +347,220 @@ function AgendaLocalConteudo() {
 
       <section className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 py-6">
 
-        {/* ================================================= */}
-        {/* CARDS SUPERIORES */}
-        {/* ================================================= */}
+ {/* ================================================= */}
+{/* CONTATOS ÚTEIS POR CIDADE (CARROSSEL) */}
+{/* ================================================= */}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+<div className="mb-8">
 
-          {/* SAÚDE */}
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+  <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between mb-4">
 
-            <h2 className="text-lg font-bold mb-3 text-green-600 flex items-center gap-2">
-              🏥 Saúde
-            </h2>
+    <h2 className="text-xl font-bold text-slate-900">
+      Contatos úteis
+    </h2>
 
-            {loadingContatos ? (
+    <div className="flex items-center gap-2">
 
-              <p className="text-sm text-slate-500">
-                Carregando contatos...
-              </p>
+      <select
+        value={cidadeSelecionada}
+        onChange={(event) => alterarCidade(event.target.value)}
+        aria-label="Filtrar contatos úteis por cidade"
+        className="bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-700 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+      >
+        <option value="">Todas as cidades</option>
+        {cidades.map((cidade) => (
+          <option key={cidade.id} value={cidade.nome}>
+            {cidade.nome}
+          </option>
+        ))}
+      </select>
 
-            ) : contatosSaude.length === 0 ? (
+      <button
+        type="button"
+        onClick={() => {
+          const el = document.getElementById('carrossel-contatos');
+          if (el) el.scrollBy({ left: -el.clientWidth * 0.8, behavior: 'smooth' });
+        }}
+        className="rounded-full bg-white border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50"
+        aria-label="Contatos anteriores"
+      >
+        ←
+      </button>
 
-              <p className="text-sm text-slate-500">
-                Nenhum contato disponível.
-              </p>
+      <button
+        type="button"
+        onClick={() => {
+          const el = document.getElementById('carrossel-contatos');
+          if (el) el.scrollBy({ left: el.clientWidth * 0.8, behavior: 'smooth' });
+        }}
+        className="rounded-full bg-white border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50"
+        aria-label="Próximos contatos"
+      >
+        →
+      </button>
 
-            ) : (
+    </div>
+  </div>
 
-              <div className="space-y-1">
+  {loadingContatos ? (
 
-                {contatosSaude.map((contato) => {
-                  const numero =
-                    telefoneParaLink(
-                      contato.telefone || ''
-                    );
+    <p className="text-sm text-slate-500">
+      Carregando contatos...
+    </p>
 
-                  return (
-                    <div
-                      key={contato.id}
-                      className="
-                        border-b border-slate-200
-                        last:border-b-0
-                        py-1.5
-                        flex
-                        justify-between
-                        items-center
-                        gap-3
-                      "
-                    >
+  ) : (
+    (() => {
+      // Agrupa por cidade
+      const porCidade = contatosUteis.reduce<Record<string, ContatoUtil[]>>(
+        (acc, contato) => {
+          const nomeCidade = contato.cidade || 'Cidade não informada';
+          if (!acc[nomeCidade]) acc[nomeCidade] = [];
+          acc[nomeCidade].push(contato);
+          return acc;
+        },
+        {}
+      );
 
-                      <div className="text-sm font-medium text-slate-700">
+      // Cidades em ordem alfabética; Saúde primeiro, depois Administração Pública;
+      // no máximo 5 contatos por card (a ordem interna vem da coluna "ordem")
+      const cards = Object.keys(porCidade)
+        .sort((a, b) => a.localeCompare(b, 'pt-BR'))
+        .flatMap((nomeCidade) => {
+          const lista = [
+            ...porCidade[nomeCidade].filter((c) => c.categoria === 'Saúde'),
+            ...porCidade[nomeCidade].filter((c) => c.categoria === 'Administração Pública'),
+          ];
+
+          const partes: ContatoUtil[][] = [];
+          for (let i = 0; i < lista.length; i += 5) {
+            partes.push(lista.slice(i, i + 5));
+          }
+
+          return partes.map((contatos, indice) => ({
+            nomeCidade,
+            contatos,
+            indice,
+            total: partes.length,
+          }));
+        });
+
+      if (cards.length === 0) {
+        return (
+          <p className="text-sm text-slate-500">
+            Nenhum contato disponível.
+          </p>
+        );
+      }
+
+      return (
+        <div
+          id="carrossel-contatos"
+          className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory"
+        >
+          {cards.map((card) => (
+            <div
+              key={`${card.nomeCidade}-${card.indice}`}
+              className="min-w-[280px] max-w-[320px] flex-shrink-0 snap-start bg-white rounded-2xl shadow-sm border border-slate-200 p-4"
+            >
+
+              <h3 className="text-lg font-extrabold text-emerald-700 mb-3 text-center">
+                {card.nomeCidade}
+                {card.total > 1 && (
+                  <span className="ml-2 text-xs font-semibold text-slate-400">
+                    {card.indice + 1}/{card.total}
+                  </span>
+                )}
+              </h3>
+
+              {card.contatos.map((contato, posicao) => {
+                const anterior = card.contatos[posicao - 1];
+                const mostrarTitulo =
+                  !anterior || anterior.categoria !== contato.categoria;
+                const ehSaude = contato.categoria === 'Saúde';
+                const numero = telefoneParaLink(contato.telefone || '');
+
+                return (
+                  <div
+                    key={contato.id}
+                    className="border-b border-slate-100 last:border-0"
+                  >
+
+                    {mostrarTitulo && (
+                      <p
+                        className={`text-xs font-bold uppercase tracking-wide mt-2 mb-1 ${
+                          ehSaude ? 'text-green-700' : 'text-blue-700'
+                        }`}
+                      >
+                        {ehSaude ? '🏥 Saúde' : '🏛️ Administração Pública'}
+                      </p>
+                    )}
+
+                    <div className="flex justify-between items-center gap-3 text-sm py-1.5">
+
+                      <span className="font-medium text-slate-700">
                         {contato.nome}
-                      </div>
+                      </span>
 
                       {contato.telefone ? (
-
                         <a
-                          href={
-                            numero
-                              ? `tel:${numero}`
-                              : undefined
-                          }
-                          className="
-                            text-green-700
-                            font-semibold
-                            text-sm
-                            whitespace-nowrap
-                            hover:underline
-                          "
+                          href={numero ? `tel:${numero}` : undefined}
+                          className={`font-semibold whitespace-nowrap hover:underline ${
+                            ehSaude ? 'text-green-700' : 'text-blue-700'
+                          }`}
                         >
                           {contato.telefone}
                         </a>
-
                       ) : (
-
                         <span className="text-xs text-slate-400">
                           Sem telefone
                         </span>
-
                       )}
 
                     </div>
-                  );
-                })}
 
-              </div>
+                  </div>
+                );
+              })}
 
-            )}
-
-          </div>
-
-          {/* ADMINISTRAÇÃO */}
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-
-            <h2 className="text-lg font-bold mb-3 text-blue-600 flex items-center gap-2">
-              🏛️ Administração Pública
-            </h2>
-
-            {loadingContatos ? (
-
-              <p className="text-sm text-slate-500">
-                Carregando contatos...
-              </p>
-
-            ) : contatosAdministracao.length === 0 ? (
-
-              <p className="text-sm text-slate-500">
-                Nenhum contato disponível.
-              </p>
-
-            ) : (
-
-              <div className="space-y-1">
-
-                {contatosAdministracao.map(
-                  (contato) => {
-                    const numero =
-                      telefoneParaLink(
-                        contato.telefone || ''
-                      );
-
-                    return (
-                      <div
-                        key={contato.id}
-                        className="
-                          border-b border-slate-200
-                          last:border-b-0
-                          py-1.5
-                          flex
-                          justify-between
-                          items-center
-                          gap-3
-                        "
-                      >
-
-                        <div className="text-sm font-medium text-slate-700">
-                          {contato.nome}
-                        </div>
-
-                        {contato.telefone ? (
-
-                          <a
-                            href={
-                              numero
-                                ? `tel:${numero}`
-                                : undefined
-                            }
-                            className="
-                              text-blue-700
-                              font-semibold
-                              text-sm
-                              whitespace-nowrap
-                              hover:underline
-                            "
-                          >
-                            {contato.telefone}
-                          </a>
-
-                        ) : (
-
-                          <span className="text-xs text-slate-400">
-                            Sem telefone
-                          </span>
-
-                        )}
-
-                      </div>
-                    );
-                  }
-                )}
-
-              </div>
-
-            )}
-
-          </div>
-
-          {/* AGENDA LOCAL */}
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col">
-
-            <h2 className="text-lg font-bold text-emerald-700 mb-2">
-              Agenda Local
-            </h2>
-
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Seus clientes estão procurando por você.
-            </p>
-
-            <p className="text-sm text-orange-600 font-medium leading-relaxed mt-1">
-              Todos os dias moradores procuram profissionais e serviços
-              locais na sua cidade.
-            </p>
-
-            <a
-              href={
-                cidadeSelecionada
-                  ? `/agenda-local/cadastro?cidade=${encodeURIComponent(
-                      cidadeSelecionada
-                    )}`
-                  : '/agenda-local/cadastro'
-              }
-              className="
-                mt-3
-                block
-                w-full
-                bg-emerald-600
-                hover:bg-emerald-700
-                text-white
-                text-center
-                py-2.5
-                px-3
-                rounded-xl
-                font-semibold
-                text-sm
-                transition
-              "
-            >
-              🚀 Cadastrar meu serviço agora
-            </a>
-
-          </div>
-
+            </div>
+          ))}
         </div>
+      );
+    })()
+  )}
+
+  {/* AGENDA LOCAL - card de chamada (mantido do código atual) */}
+  <div className="mt-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col">
+
+    <h2 className="text-lg font-bold text-emerald-700 mb-2">
+      Agenda Local
+    </h2>
+
+    <p className="text-sm text-slate-600 leading-relaxed">
+      Seus clientes estão procurando por você.
+    </p>
+
+    <p className="text-sm text-orange-600 font-medium leading-relaxed mt-1">
+      Todos os dias moradores procuram profissionais e serviços
+      locais na sua cidade.
+    </p>
+
+    <a
+      href={
+        cidadeSelecionada
+          ? `/agenda-local/cadastro?cidade=${encodeURIComponent(
+              cidadeSelecionada
+            )}`
+          : '/agenda-local/cadastro'
+      }
+      className="mt-3 block w-full bg-emerald-600 hover:bg-emerald-700 text-white text-center py-2.5 px-3 rounded-xl font-semibold text-sm transition"
+    >
+      🚀 Cadastrar meu serviço agora
+    </a>
+
+  </div>
+
+</div>
 
         {/* ================================================= */}
         {/* PROFISSIONAIS */}

@@ -33,6 +33,7 @@ type ContatoUtil = {
   telefone: string;
   ordem: number;
   ativo: boolean;
+  cidade: string | null;
 };
 
 type FiltroAgenda =
@@ -59,6 +60,7 @@ const contatoInicial = {
   telefone: '',
   ordem: 1,
   ativo: true,
+  cidade: '',
 };
 
 function formatarData(valor?: string | null) {
@@ -424,24 +426,29 @@ const [loading, setLoading] = useState(true);
     }
   };
 
-  const criarContato = async () => {
-    if (!novoContato.nome.trim()) {
-      alert('Informe o nome do contato.');
-      return;
-    }
+ const criarContato = async () => {
+  if (!novoContato.cidade) {
+    alert('Selecione a cidade do contato.');
+    return;
+  }
 
+  if (!novoContato.nome.trim()) {
+    alert('Informe o nome do contato.');
+    return;
+  }
     setSalvandoContato(true);
 
     const { error } = await supabase.from('contatos_uteis').insert([
-      {
-        categoria: novoContato.categoria,
-        nome: novoContato.nome.trim(),
-        telefone: novoContato.telefone.trim(),
-        ordem: Number(novoContato.ordem) || 0,
-        ativo: novoContato.ativo,
-        updated_at: new Date().toISOString(),
-      },
-    ]);
+  {
+    categoria: novoContato.categoria,
+    nome: novoContato.nome.trim(),
+    telefone: novoContato.telefone.trim(),
+    ordem: Number(novoContato.ordem) || 0,
+    ativo: novoContato.ativo,
+    cidade: novoContato.cidade || null,
+    updated_at: new Date().toISOString(),
+  },
+]);
 
     setSalvandoContato(false);
 
@@ -469,14 +476,15 @@ const [loading, setLoading] = useState(true);
     try {
       const { data, error } = await supabase
         .from('contatos_uteis')
-        .update({
-          categoria: contatoEditando.categoria,
-          nome: contatoEditando.nome.trim(),
-          telefone: contatoEditando.telefone.trim(),
-          ordem: Number(contatoEditando.ordem) || 0,
-          ativo: contatoEditando.ativo,
-          updated_at: new Date().toISOString(),
-        })
+       .update({
+  categoria: contatoEditando.categoria,
+  nome: contatoEditando.nome.trim(),
+  telefone: contatoEditando.telefone.trim(),
+  ordem: Number(contatoEditando.ordem) || 0,
+  ativo: contatoEditando.ativo,
+  cidade: contatoEditando.cidade || null,
+  updated_at: new Date().toISOString(),
+})
         .eq('id', contatoEditando.id)
         .select();
 
@@ -579,14 +587,16 @@ const [loading, setLoading] = useState(true);
       const dias = diasAteVencimento(item.data_expiracao);
 
       const correspondeBusca =
-        !termo ||
-        item.nome_completo.toLowerCase().includes(termo) ||
-        item.profissao.toLowerCase().includes(termo) ||
-        item.whatsapp.toLowerCase().includes(termo) ||
-        (item.instagram || '').toLowerCase().includes(termo);
+  !termo ||
+  item.nome_completo.toLowerCase().includes(termo) ||
+  item.profissao.toLowerCase().includes(termo) ||
+  item.whatsapp.toLowerCase().includes(termo) ||
+  (item.instagram || '').toLowerCase().includes(termo) ||
+  (item.cidade || '').toLowerCase().includes(termo) ||
+  (item.endereco || '').toLowerCase().includes(termo);
+        
 
       if (!correspondeBusca) return false;
-
       if (filtroAgenda === 'pendente') return !item.aprovado;
 
       if (filtroAgenda === 'ativo') {
@@ -938,6 +948,24 @@ const [loading, setLoading] = useState(true);
                   Administração Pública
                 </option>
               </select>
+              
+<select
+  value={novoContato.cidade}
+  onChange={(event) =>
+    setNovoContato({
+      ...novoContato,
+      cidade: event.target.value,
+    })
+  }
+  className="border border-slate-300 rounded-xl px-3 py-3 bg-white"
+>
+  <option value="">Selecione a cidade</option>
+  {cidades.map((cidade) => (
+    <option key={cidade.id} value={cidade.nome}>
+      {cidade.nome}
+    </option>
+  ))}
+</select>
 
               <input
                 value={novoContato.nome}
@@ -1014,6 +1042,7 @@ const [loading, setLoading] = useState(true);
             <ListaContatos
               titulo="Saúde"
               contatos={contatosSaude}
+              cidades={cidades}
               contatoEditando={contatoEditando}
               setContatoEditando={setContatoEditando}
               salvandoContato={salvandoContato}
@@ -1025,6 +1054,7 @@ const [loading, setLoading] = useState(true);
             <ListaContatos
               titulo="Administração Pública"
               contatos={contatosAdministracao}
+              cidades={cidades}
               contatoEditando={contatoEditando}
               setContatoEditando={setContatoEditando}
               salvandoContato={salvandoContato}
@@ -1568,6 +1598,7 @@ function CardAgendaMobile({
 function ListaContatos({
   titulo,
   contatos,
+  cidades,
   contatoEditando,
   setContatoEditando,
   salvandoContato,
@@ -1577,6 +1608,7 @@ function ListaContatos({
 }: {
   titulo: string;
   contatos: ContatoUtil[];
+  cidades: Cidade[];
   contatoEditando: ContatoUtil | null;
   setContatoEditando: (contato: ContatoUtil | null) => void;
   salvandoContato: boolean;
@@ -1617,6 +1649,24 @@ function ListaContatos({
                       <option value="Administração Pública">
                         Administração Pública
                       </option>
+                    </select>
+                    
+                    <select
+                      value={contatoEditando.cidade || ''}
+                      onChange={(event) =>
+                        setContatoEditando({
+                          ...contatoEditando,
+                          cidade: event.target.value || null,
+                        })
+                      }
+                      className="w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white"
+                    >
+                      <option value="">Selecione a cidade</option>
+                      {cidades.map((cidade) => (
+                        <option key={cidade.id} value={cidade.nome}>
+                          {cidade.nome}
+                        </option>
+                      ))}
                     </select>
 
                     <input
@@ -1696,6 +1746,9 @@ function ListaContatos({
                       <p className="font-semibold text-slate-900">
                         {contato.nome}
                       </p>
+                      <p className="text-xs text-blue-700 mt-1">
+                   Cidade: {contato.cidade || 'Não definida'}
+                     </p>
                       <p className="text-sm text-slate-600 mt-1">
                         {contato.telefone || 'Telefone não informado'}
                       </p>
