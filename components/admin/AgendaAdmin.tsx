@@ -14,6 +14,7 @@ type AgendaItem = {
   pagamento_status: string;
   ativo: boolean;
   aprovado: boolean;
+  indicado_rede: boolean;
   data_expiracao: string;
   data_cadastro: string;
   cidade?: string | null;
@@ -403,6 +404,7 @@ const [loading, setLoading] = useState(true);
           foto_url: fotoUrl,
           ativo: itemEditando.ativo,
           aprovado: itemEditando.aprovado,
+          indicado_rede: itemEditando.indicado_rede,
           pagamento_status: itemEditando.pagamento_status,
           data_expiracao: itemEditando.data_expiracao,
         })
@@ -1246,34 +1248,59 @@ const [loading, setLoading] = useState(true);
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4 mt-5">
-              <label className="border rounded-xl px-4 py-4 flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={itemEditando.aprovado}
-                  onChange={(event) =>
-                    setItemEditando({
-                      ...itemEditando,
-                      aprovado: event.target.checked,
-                    })
-                  }
-                />
-                Cadastro aprovado
-              </label>
+  <label className="border rounded-xl px-4 py-4 flex items-center gap-3">
+    <input
+      type="checkbox"
+      checked={itemEditando.aprovado}
+      onChange={(event) =>
+        setItemEditando({
+          ...itemEditando,
+          aprovado: event.target.checked,
+        })
+      }
+    />
+    Cadastro aprovado
+  </label>
 
-              <label className="border rounded-xl px-4 py-4 flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={itemEditando.ativo}
-                  onChange={(event) =>
-                    setItemEditando({
-                      ...itemEditando,
-                      ativo: event.target.checked,
-                    })
-                  }
-                />
-                Cadastro ativo
-              </label>
-            </div>
+  <label className="border rounded-xl px-4 py-4 flex items-center gap-3">
+    <input
+      type="checkbox"
+      checked={itemEditando.ativo}
+      onChange={(event) =>
+        setItemEditando({
+          ...itemEditando,
+          ativo: event.target.checked,
+        })
+      }
+    />
+    Cadastro ativo
+  </label>
+</div>
+
+<div className="mt-4 border border-amber-300 bg-amber-50 rounded-xl p-4">
+  <label className="flex items-start gap-3 cursor-pointer">
+    <input
+      type="checkbox"
+      checked={itemEditando.indicado_rede ?? false}
+      onChange={(event) =>
+        setItemEditando({
+          ...itemEditando,
+          indicado_rede: event.target.checked,
+        })
+      }
+      className="mt-1 w-5 h-5 accent-amber-600"
+    />
+    <span>
+      <strong className="block text-amber-900">
+        ★ Profissional Indicado pela Rede Conecta
+      </strong>
+      <span className="block text-sm text-amber-800 mt-1">
+        Marque somente os profissionais aprovados por você e participantes
+        do grupo Empresários Indicados da Rede Conecta.
+      </span>
+    </span>
+  </label>
+</div>
 
             <div className="mt-4">
               <label className="block font-medium mb-2">Descrição</label>
@@ -1410,19 +1437,25 @@ function LinhaAgenda({
           </p>
         )}
       </td>
-
-      <td className="py-3 pr-3">
+<td className="py-3 pr-3">
         <div className="flex flex-wrap gap-1">
           <Selo
             ativo={item.aprovado}
             textoAtivo="Aprovado"
             textoInativo="Pendente"
           />
+
           <Selo
             ativo={item.ativo}
             textoAtivo="Ativo"
             textoInativo="Inativo"
           />
+
+          {item.indicado_rede && (
+            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+              ★ Indicado
+            </span>
+          )}
         </div>
       </td>
 
@@ -1538,6 +1571,12 @@ function CardAgendaMobile({
           textoAtivo="Ativo"
           textoInativo="Inativo"
         />
+
+        {item.indicado_rede && (
+          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+            ★ Indicado
+          </span>
+        )}
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-4">
