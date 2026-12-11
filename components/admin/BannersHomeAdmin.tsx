@@ -1,7 +1,7 @@
-
+// Caminho do arquivo: src/components/BannersHomeAdmin.tsx
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { supabase } from '../../lib/supabase';
 
@@ -16,12 +16,16 @@ const TIPOS_PERMITIDOS = [
   'image/gif',
 ];
 
+type LocalExibicao = 'banner_superior' | 'dicas';
+
 type BannerHome = {
   id: string;
   titulo: string;
+  descricao?: string | null;
   imagem_url: string;
   link_destino: string | null;
   tipo: 'publicidade' | 'institucional';
+  local_exibicao?: LocalExibicao | null;
   ativo: boolean;
   ordem: number;
   data_inicio: string | null;
@@ -32,23 +36,49 @@ type BannerHome = {
 
 type Formulario = {
   titulo: string;
+  descricao: string;
   link_destino: string;
   tipo: 'publicidade' | 'institucional';
+  local_exibicao: LocalExibicao;
   ativo: boolean;
   ordem: string;
   data_inicio: string;
   data_fim: string;
 };
 
-const formularioInicial: Formulario = {
-  titulo: '',
-  link_destino: '',
-  tipo: 'institucional',
-  ativo: true,
-  ordem: '0',
-  data_inicio: '',
-  data_fim: '',
-};
+function criarFormularioInicial(
+  localExibicao: LocalExibicao = 'banner_superior'
+): Formulario {
+  return {
+    titulo: '',
+    descricao: '',
+    link_destino: '',
+    tipo: 'institucional',
+    local_exibicao: localExibicao,
+    ativo: true,
+    ordem: '0',
+    data_inicio: '',
+    data_fim: '',
+  };
+}
+
+function resolverLocalExibicao(
+  valor: string | null | undefined
+): LocalExibicao {
+  // Registros antigos sem local_exibicao permanecem na seção de banners.
+  return valor === 'dicas' ? 'dicas' : 'banner_superior';
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function filtrarPorLocal(query: any, localAlvo: LocalExibicao) {
+  if (localAlvo === 'banner_superior') {
+    return query.or(
+      'local_exibicao.eq.banner_superior,local_exibicao.is.null'
+    );
+  }
+
+  return query.eq('local_exibicao', 'dicas');
+}
 
 function paraCampoData(valor: string | null): string {
   if (!valor) return '';
@@ -65,7 +95,14 @@ function paraCampoData(valor: string | null): string {
 
 function paraISO(valor: string): string | null {
   if (!valor) return null;
-  return new Date(valor).toISOString();
+
+  const data = new Date(valor);
+
+  if (Number.isNaN(data.getTime())) {
+    throw new Error('Informe uma data e horário válidos.');
+  }
+
+  return data.toISOString();
 }
 
 function formatarData(valor: string | null): string {
@@ -152,6 +189,9 @@ function statusBanner(banner: BannerHome): string {
 
 export default function BannersHomeAdmin() {
   const [banners, setBanners] = useState<BannerHome[]>([]);
+  const [abaAtiva, setAbaAtiva] =
+    useState<LocalExibicao>('banner_superior');
+
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [acaoEmAndamento, setAcaoEmAndamento] = useState<string | null>(
@@ -163,68 +203,121 @@ export default function BannersHomeAdmin() {
 
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [idEdicao, setIdEdicao] = useState<string | null>(null);
-
-  const [formulario, setFormulario] =
-    useState<Formulario>(formularioInicial);
-
-  const [arquivoImagem, setArquivoImagem] = useState<File | null>(
+  const [localEdicaoOriginal, setLocalEdicaoOriginal] =
+    useState<LocalExibicao | null>(null);
+  const [descricaoOriginal, setDescricaoOriginal] = useState<string | null>(
     null
   );
+
+  const [formulario, setFormulario] = useState<Formulario>(() =>
+    criarFormularioInicial('banner_superior')
+  );
+
+  const [arquivoImagem, setArquivoImagem] = useState<File | null>(null);
   const [imagemAtual, setImagemAtual] = useState('');
 
   const carregarBanners = useCallback(async () => {
     setCarregando(true);
     setErro('');
 
-    const { data, error } = await supabase
-      .from('banners_home')
-      .select('*')
-      .order('ordem', { ascending: true })
-      .order('created_at', { ascending: false });
+    try {
+      const { data, error } = await supabase
+        .from('banners_home')
+        .select('*')
+        .order('ordem', { ascending: true })
+        .order('created_at', { ascending: false });
 
-    if (error) {
-      console.error('Erro ao carregar banners:', error);
-      setErro(`Não foi possível carregar os banners: ${error.message}`);
-    } else {
+      if (error) throw error;
+
       setBanners((data ?? []) as BannerHome[]);
+    } catch (error) {
+      console.error('Erro ao carregar banners:', error);
+      setErro(
+        `Não foi possível carregar os banners: ${
+          error instanceof Error ? error.message : 'Erro desconhecido.'
+        }`
+      );
+    } finally {
+      setCarregando(false);
     }
-
-    setCarregando(false);
   }, []);
 
   useEffect(() => {
     void carregarBanners();
   }, [carregarBanners]);
 
-  const limparFormulario = () => {
-    setFormulario({ ...formularioInicial });
+  const itensDaAba = useMemo(
+    () =>
+      banners.filter(
+        (item) =>
+          resolverLocalExibicao(item.local_exibicao) === abaAtiva
+      ),
+    [banners, abaAtiva]
+  );
+
+  const limparFormulario = (
+    localDestino: LocalExibicao = abaAtiva
+  ) => {
+    setFormulario(criarFormularioInicial(localDestino));
     setArquivoImagem(null);
     setImagemAtual('');
     setIdEdicao(null);
+    setLocalEdicaoOriginal(null);
+    setDescricaoOriginal(null);
     setMostrarFormulario(false);
+  };
+
+  const trocarAba = (novaAba: LocalExibicao) => {
+    if (
+      novaAba === abaAtiva ||
+      salvando ||
+      acaoEmAndamento !== null
+    ) {
+      return;
+    }
+
+    setErro('');
+    setMensagem('');
+    setAbaAtiva(novaAba);
+    limparFormulario(novaAba);
   };
 
   const abrirCadastro = () => {
     setErro('');
     setMensagem('');
-    setFormulario({ ...formularioInicial });
+    setFormulario(criarFormularioInicial(abaAtiva));
     setArquivoImagem(null);
     setImagemAtual('');
     setIdEdicao(null);
+    setLocalEdicaoOriginal(null);
+    setDescricaoOriginal(null);
     setMostrarFormulario(true);
   };
 
   const abrirEdicao = (banner: BannerHome) => {
+    const localReal = resolverLocalExibicao(banner.local_exibicao);
+
+    if (localReal !== abaAtiva) {
+      setErro(
+        'Este registro pertence a outra seção e não pode ser editado nesta aba.'
+      );
+      return;
+    }
+
     setErro('');
     setMensagem('');
     setIdEdicao(banner.id);
+    setLocalEdicaoOriginal(localReal);
+    setDescricaoOriginal(banner.descricao ?? null);
     setImagemAtual(banner.imagem_url);
     setArquivoImagem(null);
 
     setFormulario({
       titulo: banner.titulo,
+      descricao: banner.descricao || '',
       link_destino: banner.link_destino || '',
-      tipo: banner.tipo,
+      tipo: localReal === 'dicas' ? 'institucional' : banner.tipo,
+      local_exibicao: localReal,
       ativo: banner.ativo,
       ordem: String(banner.ordem),
       data_inicio: paraCampoData(banner.data_inicio),
@@ -314,16 +407,28 @@ export default function BannersHomeAdmin() {
     setErro('');
     setMensagem('');
 
+    const localAlvo: LocalExibicao = idEdicao
+      ? localEdicaoOriginal ??
+        resolverLocalExibicao(formulario.local_exibicao)
+      : abaAtiva;
+
+    if (idEdicao && localAlvo !== abaAtiva) {
+      setErro(
+        'Operação bloqueada: o registro não pertence à aba ativa.'
+      );
+      return;
+    }
+
     const titulo = formulario.titulo.trim();
     const link = formulario.link_destino.trim();
 
     if (!titulo) {
-      setErro('Informe o título do banner.');
+      setErro('Informe o título.');
       return;
     }
 
     if (!arquivoImagem && !imagemAtual) {
-      setErro('Selecione uma imagem para o banner.');
+      setErro('Selecione uma imagem.');
       return;
     }
 
@@ -339,13 +444,37 @@ export default function BannersHomeAdmin() {
       return;
     }
 
-    const inicio = paraISO(formulario.data_inicio);
-    const fim = paraISO(formulario.data_fim);
+    let inicio: string | null;
+    let fim: string | null;
+
+    try {
+      inicio = paraISO(formulario.data_inicio);
+      fim = paraISO(formulario.data_fim);
+    } catch (error) {
+      setErro(
+        error instanceof Error
+          ? error.message
+          : 'Informe datas válidas.'
+      );
+      return;
+    }
 
     if (inicio && fim && new Date(fim) <= new Date(inicio)) {
       setErro('A data final deve ser posterior à data inicial.');
       return;
     }
+
+    // Preserva a descrição existente quando o campo não aparece na aba de banners.
+    const descricaoFinal: string | null =
+      localAlvo === 'dicas'
+        ? formulario.descricao.trim() || null
+        : idEdicao
+          ? descricaoOriginal
+          : null;
+
+    // Cards de Dicas utilizam "institucional" como valor técnico padrão.
+    const tipoFinal: Formulario['tipo'] =
+      localAlvo === 'dicas' ? 'institucional' : formulario.tipo;
 
     setSalvando(true);
 
@@ -361,9 +490,11 @@ export default function BannersHomeAdmin() {
 
       const payload = {
         titulo,
+        descricao: descricaoFinal,
         imagem_url: imagemUrl,
         link_destino: link || null,
-        tipo: formulario.tipo,
+        tipo: tipoFinal,
+        local_exibicao: localAlvo,
         ativo: formulario.ativo,
         ordem,
         data_inicio: inicio,
@@ -372,18 +503,26 @@ export default function BannersHomeAdmin() {
       };
 
       if (idEdicao) {
-        const { error } = await supabase
-          .from('banners_home')
-          .update(payload)
-          .eq('id', idEdicao);
+        const { error } = await filtrarPorLocal(
+          supabase
+            .from('banners_home')
+            .update(payload)
+            .eq('id', idEdicao),
+          localAlvo
+        );
 
         if (error) throw error;
       } else {
-        const { error } = await supabase
+        const { data: inseridos, error } = await supabase
           .from('banners_home')
-          .insert(payload);
+          .insert(payload)
+          .select('id');
 
         if (error) throw error;
+
+        if (!inseridos || inseridos.length === 0) {
+          throw new Error('Nenhum registro foi inserido.');
+        }
       }
 
       registroSalvo = true;
@@ -403,20 +542,24 @@ export default function BannersHomeAdmin() {
         }
       }
 
-      limparFormulario();
-      setMensagem(`Banner salvo com sucesso.${avisoImagem}`);
+      limparFormulario(localAlvo);
+      setMensagem(
+        localAlvo === 'dicas'
+          ? `Card de dica salvo com sucesso.${avisoImagem}`
+          : `Banner salvo com sucesso.${avisoImagem}`
+      );
 
       await carregarBanners();
     } catch (error) {
       console.error('Erro ao salvar banner:', error);
 
-      // Se o banco falhou após o upload, limpar a nova imagem.
+      // Se o banco falhou após o upload, tenta limpar a nova imagem.
       if (novaImagemUrl && !registroSalvo) {
         const removida = await removerImagem(novaImagemUrl);
 
         if (!removida) {
           console.warn(
-            'O upload não foi vinculado ao banner e precisa de limpeza.'
+            'O upload não foi vinculado ao registro e precisa de limpeza.'
           );
         }
       }
@@ -424,7 +567,7 @@ export default function BannersHomeAdmin() {
       setErro(
         error instanceof Error
           ? error.message
-          : 'Não foi possível salvar o banner.'
+          : 'Não foi possível salvar o registro.'
       );
     } finally {
       setSalvando(false);
@@ -434,40 +577,69 @@ export default function BannersHomeAdmin() {
   const alterarAtivo = async (banner: BannerHome) => {
     if (acaoEmAndamento) return;
 
+    const localReal = resolverLocalExibicao(banner.local_exibicao);
+
+    if (localReal !== abaAtiva) {
+      setErro(
+        'Operação bloqueada: este registro não pertence à aba ativa.'
+      );
+      return;
+    }
+
     setErro('');
     setMensagem('');
     setAcaoEmAndamento(banner.id);
 
-    const { error } = await supabase
-      .from('banners_home')
-      .update({
-        ativo: !banner.ativo,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', banner.id);
+    try {
+      const { error } = await filtrarPorLocal(
+        supabase
+          .from('banners_home')
+          .update({
+            ativo: !banner.ativo,
+            local_exibicao: localReal,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', banner.id),
+        localReal
+      );
 
-    if (error) {
-      setErro(`Não foi possível alterar o banner: ${error.message}`);
-    } else {
+      if (error) throw error;
+
       setMensagem(
         banner.ativo
-          ? 'Banner desativado com sucesso.'
-          : 'Banner ativado com sucesso.'
+          ? 'Registro desativado com sucesso.'
+          : 'Registro ativado com sucesso.'
       );
-      await carregarBanners();
-    }
 
-    setAcaoEmAndamento(null);
+      await carregarBanners();
+    } catch (error) {
+      setErro(
+        `Não foi possível alterar o status: ${
+          error instanceof Error ? error.message : 'Erro desconhecido.'
+        }`
+      );
+    } finally {
+      setAcaoEmAndamento(null);
+    }
   };
 
   const excluirBanner = async (banner: BannerHome) => {
     if (acaoEmAndamento) return;
 
+    const localReal = resolverLocalExibicao(banner.local_exibicao);
+
+    if (localReal !== abaAtiva) {
+      setErro(
+        'Operação bloqueada: este registro não pertence à aba ativa.'
+      );
+      return;
+    }
+
     const confirmou = window.confirm(
-      `Deseja excluir definitivamente o banner "${banner.titulo}"?\n\n` +
-      'O cadastro será apagado e a imagem correspondente será removida ' +
-      'do Storage quando pertencer à pasta de banners.\n\n' +
-      'Para apenas retirar da Home, use Desativar.'
+      `Deseja excluir definitivamente "${banner.titulo}"?\n\n` +
+        'O cadastro será apagado e a imagem correspondente será removida ' +
+        'do Storage quando pertencer à pasta de banners.\n\n' +
+        'Para apenas retirar da Home, use Desativar.'
     );
 
     if (!confirmou) return;
@@ -476,38 +648,60 @@ export default function BannersHomeAdmin() {
     setMensagem('');
     setAcaoEmAndamento(banner.id);
 
-    const { error } = await supabase
-      .from('banners_home')
-      .delete()
-      .eq('id', banner.id);
-
-    if (error) {
-      setErro(`Não foi possível excluir o banner: ${error.message}`);
-      setAcaoEmAndamento(null);
-      return;
-    }
-
-    const caminho = extrairCaminhoBanner(banner.imagem_url);
-
-    if (caminho) {
-      const removida = await removerImagem(banner.imagem_url);
-
-      if (!removida) {
-        setMensagem(
-          'Banner excluído do banco, mas a imagem não pôde ser removida do Storage.'
-        );
-      } else {
-        setMensagem('Banner e imagem excluídos com sucesso.');
-      }
-    } else {
-      setMensagem(
-        'Banner excluído. A imagem não foi removida porque não pertence à pasta de banners.'
+    try {
+      const { error } = await filtrarPorLocal(
+        supabase
+          .from('banners_home')
+          .delete()
+          .eq('id', banner.id),
+        localReal
       );
-    }
 
-    await carregarBanners();
-    setAcaoEmAndamento(null);
+      if (error) throw error;
+
+      if (idEdicao === banner.id) {
+        limparFormulario(abaAtiva);
+      }
+
+      const caminho = extrairCaminhoBanner(banner.imagem_url);
+
+      if (caminho) {
+        const removida = await removerImagem(banner.imagem_url);
+
+        if (!removida) {
+          setMensagem(
+            'Registro excluído do banco, mas a imagem não pôde ser removida do Storage.'
+          );
+        } else {
+          setMensagem('Registro e imagem excluídos com sucesso.');
+        }
+      } else {
+        setMensagem(
+          'Registro excluído. A imagem não foi removida porque não pertence à pasta de banners.'
+        );
+      }
+
+      await carregarBanners();
+    } catch (error) {
+      setErro(
+        `Não foi possível excluir o registro: ${
+          error instanceof Error ? error.message : 'Erro desconhecido.'
+        }`
+      );
+    } finally {
+      setAcaoEmAndamento(null);
+    }
   };
+
+  const ehDicas = abaAtiva === 'dicas';
+
+  const localFormularioAtual: LocalExibicao = idEdicao
+    ? localEdicaoOriginal ??
+      resolverLocalExibicao(formulario.local_exibicao)
+    : abaAtiva;
+
+  const mostrarCampoDescricao = localFormularioAtual === 'dicas';
+  const mostrarCampoTipo = localFormularioAtual !== 'dicas';
 
   return (
     <div className="space-y-6">
@@ -518,7 +712,9 @@ export default function BannersHomeAdmin() {
               Banners da Home
             </h2>
             <p className="mt-2 text-sm text-slate-600">
-              Gerencie banners comerciais e institucionais da página inicial.
+              {ehDicas
+                ? 'Gerencie os cards exibidos na seção Dicas da página inicial.'
+                : 'Gerencie banners patrocinados e institucionais da página inicial.'}
             </p>
           </div>
 
@@ -528,9 +724,45 @@ export default function BannersHomeAdmin() {
               onClick={abrirCadastro}
               className="rounded-xl bg-orange-600 px-5 py-3 font-semibold text-white hover:bg-orange-700"
             >
-              + Novo banner
+              {ehDicas ? '+ Novo card de dica' : '+ Novo banner'}
             </button>
           )}
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Seções de exibição da Home"
+          className="mt-6 flex flex-wrap gap-2 border-t border-slate-100 pt-5"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!ehDicas}
+            disabled={salvando || acaoEmAndamento !== null}
+            onClick={() => trocarAba('banner_superior')}
+            className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50 ${
+              !ehDicas
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+            }`}
+          >
+            Banners Patrocinados e Institucionais
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={ehDicas}
+            disabled={salvando || acaoEmAndamento !== null}
+            onClick={() => trocarAba('dicas')}
+            className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50 ${
+              ehDicas
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+            }`}
+          >
+            Cards das Dicas
+          </button>
         </div>
 
         {erro && (
@@ -558,7 +790,13 @@ export default function BannersHomeAdmin() {
           className="space-y-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
         >
           <h3 className="text-xl font-bold text-slate-900">
-            {idEdicao ? 'Editar banner' : 'Cadastrar banner'}
+            {idEdicao
+              ? mostrarCampoDescricao
+                ? 'Editar card de dica'
+                : 'Editar banner'
+              : mostrarCampoDescricao
+                ? 'Cadastrar card de dica'
+                : 'Cadastrar banner'}
           </h3>
 
           <div>
@@ -576,30 +814,61 @@ export default function BannersHomeAdmin() {
                   titulo: event.target.value,
                 }))
               }
-              placeholder="Ex.: Campanha de divulgação do Portal"
+              placeholder={
+                mostrarCampoDescricao
+                  ? 'Ex.: Editais & Oportunidades'
+                  : 'Ex.: Campanha de divulgação do Portal'
+              }
               className="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900"
             />
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2">
+          {mostrarCampoDescricao && (
             <div>
               <label className="mb-2 block text-sm font-semibold text-slate-700">
-                Tipo de banner
+                Descrição curta (opcional)
               </label>
-              <select
-                value={formulario.tipo}
+              <textarea
+                rows={2}
+                maxLength={240}
+                value={formulario.descricao}
                 onChange={(event) =>
                   setFormulario((atual) => ({
                     ...atual,
-                    tipo: event.target.value as Formulario['tipo'],
+                    descricao: event.target.value,
                   }))
                 }
+                placeholder="Ex.: Avisos, seleções e oportunidades disponíveis."
                 className="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900"
-              >
-                <option value="institucional">Institucional</option>
-                <option value="publicidade">Publicidade</option>
-              </select>
+              />
             </div>
+          )}
+
+          <div
+            className={
+              mostrarCampoTipo ? 'grid gap-5 md:grid-cols-2' : 'grid gap-5'
+            }
+          >
+            {mostrarCampoTipo && (
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  Tipo de banner
+                </label>
+                <select
+                  value={formulario.tipo}
+                  onChange={(event) =>
+                    setFormulario((atual) => ({
+                      ...atual,
+                      tipo: event.target.value as Formulario['tipo'],
+                    }))
+                  }
+                  className="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900"
+                >
+                  <option value="institucional">Institucional</option>
+                  <option value="publicidade">Publicidade</option>
+                </select>
+              </div>
+            )}
 
             <div>
               <label className="mb-2 block text-sm font-semibold text-slate-700">
@@ -624,7 +893,7 @@ export default function BannersHomeAdmin() {
 
           <div>
             <label className="mb-2 block text-sm font-semibold text-slate-700">
-              Link ao clicar no banner
+              Link ao clicar
             </label>
             <input
               type="text"
@@ -681,13 +950,13 @@ export default function BannersHomeAdmin() {
 
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
             <label className="mb-3 block text-sm font-semibold text-slate-700">
-              Imagem do banner *
+              Imagem *
             </label>
 
             {imagemAtual && !arquivoImagem && (
               <img
                 src={imagemAtual}
-                alt="Imagem atual do banner"
+                alt="Imagem atual"
                 className="mb-4 aspect-[4/3] w-full max-w-sm rounded-xl border border-slate-200 object-cover"
               />
             )}
@@ -723,7 +992,7 @@ export default function BannersHomeAdmin() {
               }
               className="h-5 w-5 accent-orange-600"
             />
-            Banner ativo
+            {mostrarCampoDescricao ? 'Card ativo' : 'Banner ativo'}
           </label>
 
           <div className="flex flex-wrap gap-3">
@@ -732,13 +1001,13 @@ export default function BannersHomeAdmin() {
               disabled={salvando}
               className="rounded-xl bg-orange-600 px-6 py-3 font-semibold text-white hover:bg-orange-700 disabled:opacity-50"
             >
-              {salvando ? 'Salvando...' : 'Salvar banner'}
+              {salvando ? 'Salvando...' : 'Salvar'}
             </button>
 
             <button
               type="button"
               disabled={salvando}
-              onClick={limparFormulario}
+              onClick={() => limparFormulario(abaAtiva)}
               className="rounded-xl border border-slate-300 px-6 py-3 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
             >
               Cancelar
@@ -749,44 +1018,52 @@ export default function BannersHomeAdmin() {
 
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
         <h3 className="mb-5 text-lg font-bold text-slate-900">
-          Banners cadastrados
+          {ehDicas ? 'Cards das Dicas cadastrados' : 'Banners cadastrados'}
         </h3>
 
         {carregando && (
-          <p className="text-sm text-slate-500">Carregando banners...</p>
+          <p className="text-sm text-slate-500">Carregando registros...</p>
         )}
 
-        {!carregando && !erro && banners.length === 0 && (
+        {!carregando && !erro && itensDaAba.length === 0 && (
           <p className="text-sm text-slate-500">
-            Nenhum banner cadastrado ainda.
+            {ehDicas
+              ? 'Nenhum card de dica cadastrado ainda.'
+              : 'Nenhum banner cadastrado ainda.'}
           </p>
         )}
 
-        {!carregando && banners.length > 0 && (
+        {!carregando && itensDaAba.length > 0 && (
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {banners.map((banner) => {
-              const status = statusBanner(banner);
+            {itensDaAba.map((item) => {
+              const status = statusBanner(item);
               const ocupado = acaoEmAndamento !== null;
 
               return (
                 <article
-                  key={banner.id}
+                  key={item.id}
                   className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
                 >
                   <img
-                    src={banner.imagem_url}
-                    alt={banner.titulo}
+                    src={item.imagem_url}
+                    alt={item.titulo}
                     loading="lazy"
                     className="aspect-[4/3] w-full bg-slate-100 object-cover"
                   />
 
                   <div className="space-y-3 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-semibold uppercase text-slate-500">
-                        {banner.tipo === 'publicidade'
-                          ? 'Publicidade'
-                          : 'Institucional'}
-                      </span>
+                      {!ehDicas ? (
+                        <span className="text-xs font-semibold uppercase text-slate-500">
+                          {item.tipo === 'publicidade'
+                            ? 'Publicidade'
+                            : 'Institucional'}
+                        </span>
+                      ) : (
+                        <span className="text-xs font-semibold uppercase text-slate-500">
+                          Dica
+                        </span>
+                      )}
 
                       <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
                         {status}
@@ -794,20 +1071,26 @@ export default function BannersHomeAdmin() {
                     </div>
 
                     <h4 className="font-bold text-slate-900">
-                      {banner.titulo}
+                      {item.titulo}
                     </h4>
 
+                    {ehDicas && item.descricao && (
+                      <p className="text-xs text-slate-600">
+                        {item.descricao}
+                      </p>
+                    )}
+
                     <div className="space-y-1 text-xs text-slate-600">
-                      <p>Ordem: {banner.ordem}</p>
-                      <p>Início: {formatarData(banner.data_inicio)}</p>
-                      <p>Fim: {formatarData(banner.data_fim)}</p>
+                      <p>Ordem: {item.ordem}</p>
+                      <p>Início: {formatarData(item.data_inicio)}</p>
+                      <p>Fim: {formatarData(item.data_fim)}</p>
                     </div>
 
                     <div className="flex flex-wrap gap-2 pt-2">
                       <button
                         type="button"
                         disabled={ocupado || salvando}
-                        onClick={() => abrirEdicao(banner)}
+                        onClick={() => abrirEdicao(item)}
                         className="rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
                       >
                         Editar
@@ -816,19 +1099,19 @@ export default function BannersHomeAdmin() {
                       <button
                         type="button"
                         disabled={ocupado || salvando}
-                        onClick={() => void alterarAtivo(banner)}
+                        onClick={() => void alterarAtivo(item)}
                         className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50"
                       >
-                        {banner.ativo ? 'Desativar' : 'Ativar'}
+                        {item.ativo ? 'Desativar' : 'Ativar'}
                       </button>
 
                       <button
                         type="button"
                         disabled={ocupado || salvando}
-                        onClick={() => void excluirBanner(banner)}
+                        onClick={() => void excluirBanner(item)}
                         className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-50"
                       >
-                        {acaoEmAndamento === banner.id
+                        {acaoEmAndamento === item.id
                           ? 'Aguarde...'
                           : 'Excluir'}
                       </button>

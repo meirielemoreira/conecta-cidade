@@ -1,7 +1,9 @@
+
 'use client';
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 
 const menuItems = [
   {
@@ -16,10 +18,10 @@ const menuItems = [
     label: 'Motores & Rodas',
     href: '/motores-rodas',
   },
- {
-  label: 'Comércio Local',
-  href: '/promocoes',
-},
+  {
+    label: 'Comércio Local',
+    href: '/promocoes',
+  },
   {
     label: 'Direto do Produtor',
     href: '/direto-do-produtor',
@@ -44,6 +46,8 @@ const menuItems = [
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const isHome = pathname === '/';
 
   const fecharMenu = () => {
     setMenuOpen(false);
@@ -77,24 +81,35 @@ export default function Header() {
             </div>
           </Link>
 
-          {/* MENU DESKTOP */}
-          <nav
-            className="hidden xl:flex items-center justify-center gap-4"
-            aria-label="Navegação principal"
-          >
-            {menuItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="text-sm text-slate-700 hover:text-[#FF6B00] font-medium transition whitespace-nowrap"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+          {/* MENU DESKTOP - SOMENTE FORA DA HOME */}
+          {!isHome && (
+            <nav
+              className="hidden xl:flex items-center justify-center gap-4"
+              aria-label="Navegação principal"
+            >
+              {menuItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="text-sm text-slate-700 hover:text-[#FF6B00] font-medium transition whitespace-nowrap"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          )}
 
           {/* AÇÕES DESKTOP */}
           <div className="hidden md:flex items-center gap-2 shrink-0">
+            {isHome && (
+              <Link
+                href="/planos"
+                className="inline-flex items-center justify-center border border-[#FF6B00] text-[#FF6B00] hover:bg-orange-50 px-4 py-3 rounded-xl font-semibold transition whitespace-nowrap"
+              >
+                Destaque seu Negócio
+              </Link>
+            )}
+
             <Link
               href="/minha-conta"
               className="inline-flex items-center justify-center border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 px-4 py-3 rounded-xl font-semibold transition whitespace-nowrap"
@@ -130,16 +145,29 @@ export default function Header() {
             className="max-w-7xl mx-auto px-6 py-6 flex flex-col gap-1"
             aria-label="Navegação móvel"
           >
-            {menuItems.map((item) => (
+            {/* CATEGORIAS SOMENTE FORA DA HOME */}
+            {!isHome &&
+              menuItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={fecharMenu}
+                  className="text-slate-700 hover:text-[#FF6B00] hover:bg-orange-50 font-medium px-4 py-3 rounded-xl transition"
+                >
+                  {item.label}
+                </Link>
+              ))}
+
+            {/* DESTAQUE SEU NEGÓCIO NA HOME */}
+            {isHome && (
               <Link
-                key={item.href}
-                href={item.href}
+                href="/planos"
                 onClick={fecharMenu}
-                className="text-slate-700 hover:text-[#FF6B00] hover:bg-orange-50 font-medium px-4 py-3 rounded-xl transition"
+                className="border border-[#FF6B00] text-[#FF6B00] hover:bg-orange-50 py-3.5 px-5 rounded-xl text-center font-semibold transition mt-3"
               >
-                {item.label}
+                Destaque seu Negócio
               </Link>
-            ))}
+            )}
 
             {/* MINHA CONTA NO MENU MOBILE/TABLET */}
             <Link
@@ -154,7 +182,7 @@ export default function Header() {
             <Link
               href="/anunciar"
               onClick={fecharMenu}
-              className="md:hidden bg-[#FF6B00] hover:bg-[#FF7F11] text-white py-4 px-5 rounded-xl text-center font-semibold transition mt-2"
+              className="bg-[#FF6B00] hover:bg-[#FF7F11] text-white py-4 px-5 rounded-xl text-center font-semibold transition mt-2"
             >
               + Anunciar Grátis
             </Link>

@@ -20,17 +20,58 @@ type Anuncio = {
   instagram?: string | null;
   destaque?: boolean | null;
 };
+
 type BannerHome = {
   id: string;
   titulo: string;
+  descricao?: string | null;
   imagem_url: string;
   link_destino: string | null;
   tipo: 'publicidade' | 'institucional';
+  local_exibicao?: 'banner_superior' | 'dicas' | string | null;
   ativo: boolean;
   ordem: number;
   data_inicio: string | null;
   data_fim: string | null;
+  created_at?: string;
 };
+
+type NoticiaConectaCidade = {
+  id: string;
+  titulo: string;
+  resumo?: string | null;
+  fonte?: string | null;
+  abrangencia?: string | null;
+  imagem_url?: string | null;
+  capa_url?: string | null;
+  foto_url?: string | null;
+  imagem?: string | null;
+  imagens?: unknown;
+  publicar_em?: string | null;
+  encerrar_publicacao_em?: string | null;
+  destaque?: boolean | null;
+  created_at?: string;
+  cidade?: string | null;
+};
+
+type InformativoCidade = {
+  id: string;
+  titulo: string;
+  resumo?: string | null;
+  fonte?: string | null;
+  categoria?: string | null;
+  imagem_url?: string | null;
+  capa_url?: string | null;
+  foto_url?: string | null;
+  imagem?: string | null;
+  imagens?: unknown;
+  publicar_em?: string | null;
+  encerrar_publicacao_em?: string | null;
+  destaque?: boolean | null;
+  created_at?: string;
+  cidade?: string | null;
+};
+
 type Profissional = {
   id: string;
   nome_completo: string;
@@ -40,6 +81,9 @@ type Profissional = {
   whatsapp?: string | null;
   instagram?: string | null;
   cidade?: string | null;
+  indicado?: boolean | null;
+  profissional_indicado?: boolean | null;
+  selo_indicado?: boolean | null;
 };
 
 type Cidade = {
@@ -49,22 +93,32 @@ type Cidade = {
   estado: string;
 };
 
-type CategoriaNovidade = {
+type AbaDestaque = {
   nome: string;
   categoriaBanco: string;
   rota: string;
   faixa: string;
-  corFaixa: string;
+  gradienteFaixa: string;
   imagemPadrao: string;
 };
 
-const categoriasNovidades: CategoriaNovidade[] = [
+const pilulasCategorias: { label: string; href: string }[] = [
+  { label: 'Informa Cidade', href: '/nova-uniao-informa' },
+  { label: 'Morar & Construir', href: '/morar-construir' },
+  { label: 'Motores & Rodas', href: '/motores-rodas' },
+  { label: 'Comércio Local', href: '/promocoes' },
+  { label: 'Direto do Produtor', href: '/direto-do-produtor' },
+  { label: 'Onde é o Rolê?', href: '/onde-role' },
+  { label: 'Agenda Local', href: '/agenda-local' },
+];
+
+const abasDestaque: AbaDestaque[] = [
   {
     nome: 'Morar & Construir',
     categoriaBanco: 'Morar & Construir',
     rota: '/morar-construir',
     faixa: 'MORAR & CONSTRUIR',
-    corFaixa: 'bg-blue-600',
+    gradienteFaixa: 'bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600',
     imagemPadrao: '/images/categorias/morar-construir.png',
   },
   {
@@ -72,40 +126,32 @@ const categoriasNovidades: CategoriaNovidade[] = [
     categoriaBanco: 'Motores & Rodas',
     rota: '/motores-rodas',
     faixa: 'MOTORES & RODAS',
-    corFaixa: 'bg-red-600',
+    gradienteFaixa: 'bg-gradient-to-r from-red-700 via-red-600 to-rose-600',
     imagemPadrao: '/images/categorias/motores-rodas.png',
   },
   {
-  nome: 'Comércio Local',
-  categoriaBanco: 'Promoções',
-  rota: '/promocoes',
-  faixa: 'COMÉRCIO LOCAL',
-  corFaixa: 'bg-orange-500',
-  imagemPadrao: '/images/categorias/promocoes.png',
-},
-  {
-    nome: 'Direto do Produtor',
-    categoriaBanco: 'Direto do Produtor',
-    rota: '/direto-do-produtor',
-    faixa: 'DIRETO DO PRODUTOR',
-    corFaixa: 'bg-green-700',
-    imagemPadrao: '/images/categorias/direto-do-produtor.png',
+    nome: 'Comércio Local',
+    categoriaBanco: 'Promoções',
+    rota: '/promocoes',
+    faixa: 'COMÉRCIO LOCAL',
+    gradienteFaixa: 'bg-gradient-to-r from-[#C2410C] via-[#EA580C] to-[#FF8A3D]',
+    imagemPadrao: '/images/categorias/promocoes.png',
   },
   {
     nome: 'Onde é o Rolê',
     categoriaBanco: 'Onde é o Rolê?',
     rota: '/onde-role',
     faixa: 'ONDE É O ROLÊ',
-    corFaixa: 'bg-purple-600',
+    gradienteFaixa: 'bg-gradient-to-r from-purple-700 via-purple-600 to-fuchsia-600',
     imagemPadrao: '/images/categorias/onde-role.png',
   },
   {
-    nome: 'Informa Cidade',
-    categoriaBanco: 'Nova União Informa',
-    rota: '/nova-uniao-informa',
-    faixa: 'INFORMA CIDADE',
-    corFaixa: 'bg-slate-700',
-    imagemPadrao: '/images/categorias/nova-uniao-informa.png',
+    nome: 'Direto do Produtor',
+    categoriaBanco: 'Direto do Produtor',
+    rota: '/direto-do-produtor',
+    faixa: 'DIRETO DO PRODUTOR',
+    gradienteFaixa: 'bg-gradient-to-r from-emerald-800 via-green-700 to-teal-600',
+    imagemPadrao: '/images/categorias/direto-do-produtor.png',
   },
 ];
 
@@ -151,6 +197,39 @@ function obterPrimeiraImagem(imagens: unknown): string | null {
   return null;
 }
 
+function obterImagemNoticia(noticia: Record<string, unknown>): string {
+  const candidatos = [
+    noticia.imagem_url,
+    noticia.capa_url,
+    noticia.foto_url,
+    noticia.imagem,
+  ];
+
+  for (const item of candidatos) {
+    if (typeof item === 'string' && item.trim().length > 0) {
+      return item.trim();
+    }
+  }
+
+  const deArray = obterPrimeiraImagem(noticia.imagens);
+  if (deArray) {
+    return deArray;
+  }
+
+  return '/images/categorias/nova-uniao-informa.png';
+}
+
+function formatarSubtituloNoticia(noticia: NoticiaConectaCidade, cidadeFiltro: string): string {
+  if (noticia.fonte) {
+    return `Fonte: ${noticia.fonte}`;
+  }
+  const abr = (noticia.abrangencia || '').toLowerCase();
+  if (abr.includes('minas')) return 'Minas Gerais';
+  if (abr.includes('brasil')) return 'Brasil';
+  if (abr.includes('mundo')) return 'Mundo';
+  return `${noticia.cidade || cidadeFiltro || 'Região'} • MG`;
+}
+
 function formatarPreco(preco: number | null | undefined): string | null {
   if (preco === null || preco === undefined) {
     return null;
@@ -188,18 +267,47 @@ function obterRotaCategoria(categoria?: string | null): string {
   }
 }
 
+function ehPlanoPago(plano?: string | null): boolean {
+  const normalizado = plano?.trim().toLowerCase() || '';
+  return (
+    normalizado === 'impulso' ||
+    normalizado === 'vitrine' ||
+    normalizado === 'exclusivo' ||
+    normalizado === 'premium' ||
+    normalizado === 'patrocinado'
+  );
+}
+
+function ehAnuncioEmDestaque(anuncio: Anuncio): boolean {
+  return anuncio.destaque === true || ehPlanoPago(anuncio.plano_usado);
+}
+
+function possuiSeloIndicado(profissional: Profissional): boolean {
+  return Boolean(
+    profissional.indicado === true ||
+      profissional.profissional_indicado === true ||
+      profissional.selo_indicado === true
+  );
+}
+
 export default function Home() {
   const router = useRouter();
 
   const [termoBusca, setTermoBusca] = useState('');
   const [cidadeSelecionada, setCidadeSelecionada] = useState('');
   const [cidades, setCidades] = useState<Cidade[]>([]);
-  const [destaques, setDestaques] = useState<Anuncio[]>([]);
+  const [patrocinadores, setPatrocinadores] = useState<Anuncio[]>([]);
   const [bannersHome, setBannersHome] = useState<BannerHome[]>([]);
-  const [profissionaisMes, setProfissionaisMes] = useState<Profissional[]>([]);
-  const [loadingDestaques, setLoadingDestaques] = useState(true);
+  const [noticiasConecta, setNoticiasConecta] = useState<NoticiaConectaCidade[]>([]);
+  const [informativosHome, setInformativosHome] = useState<InformativoCidade[]>([]);
+  const [profissionaisAgenda, setProfissionaisAgenda] = useState<Profissional[]>([]);
+  const [loadingNoticiasConecta, setLoadingNoticiasConecta] = useState(true);
   const [loadingProfissionais, setLoadingProfissionais] = useState(true);
   const [indiceBannerHero, setIndiceBannerHero] = useState(0);
+  const [indiceNoticiaRotativa, setIndiceNoticiaRotativa] = useState(0);
+  const [pausarNoticias, setPausarNoticias] = useState(false);
+  const [indiceProfissionalRotativo, setIndiceProfissionalRotativo] = useState(0);
+  const [pausarProfissionais, setPausarProfissionais] = useState(false);
 
   useEffect(() => {
     const carregarCidades = async () => {
@@ -218,13 +326,11 @@ export default function Home() {
       setCidades(data || []);
     };
 
-    carregarCidades();
+    void carregarCidades();
   }, []);
 
   useEffect(() => {
-    const carregarDestaques = async () => {
-      setLoadingDestaques(true);
-
+    const carregarPatrocinadores = async () => {
       let query = supabase
         .from('anuncios')
         .select(`
@@ -252,26 +358,100 @@ export default function Home() {
       });
 
       if (error) {
-        console.error('Erro ao carregar destaques:', error);
-        setDestaques([]);
-        setLoadingDestaques(false);
+        console.error('Erro ao carregar patrocinadores:', error);
+        setPatrocinadores([]);
         return;
       }
 
-      const anunciosComDestaque = (data || []).filter((anuncio) => {
-        const plano = anuncio.plano_usado?.trim().toLowerCase();
+      const pagantes = (data || []).filter((anuncio) =>
+        ehPlanoPago(anuncio.plano_usado)
+      );
 
-        return (
-          anuncio.destaque === true ||
-          plano === 'impulso' ||
-          plano === 'vitrine' ||
-          plano === 'exclusivo' ||
-          plano === 'premium'
-        );
+      setPatrocinadores(pagantes);
+    };
+
+    // 1. CONECTA CIDADE (Minas Gerais, Brasil e Mundo) -> vai para o card azul ao lado da Agenda Local
+    const carregarNoticiasConectaCidade = async () => {
+      setLoadingNoticiasConecta(true);
+
+      const agora = new Date();
+      const hojeLocal = new Date(
+        agora.getTime() - agora.getTimezoneOffset() * 60 * 1000
+      )
+        .toISOString()
+        .split('T')[0];
+
+      const { data, error } = await supabase
+        .from('noticias_cidades')
+        .select('*')
+        .eq('ativo', true)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        if (error.message || error.code) {
+          console.warn('Aviso ao carregar notícias Conecta Cidade:', error.message || error.code);
+        }
+        setNoticiasConecta([]);
+        setLoadingNoticiasConecta(false);
+        return;
+      }
+
+      const lista = ((data || []) as NoticiaConectaCidade[]).filter((item) => {
+        const pubOk = !item.publicar_em || String(item.publicar_em).slice(0, 10) <= hojeLocal;
+        const encOk =
+          !item.encerrar_publicacao_em ||
+          String(item.encerrar_publicacao_em).slice(0, 10) >= hojeLocal;
+        return pubOk && encOk;
       });
 
-      setDestaques(anunciosComDestaque);
-      setLoadingDestaques(false);
+      const filtradas = cidadeSelecionada
+        ? lista.filter((item) => {
+            const abr = (item.abrangencia || '').toLowerCase();
+            const ehRegionalOuGlobal =
+              abr.includes('minas') ||
+              abr.includes('brasil') ||
+              abr.includes('mundo');
+            return ehRegionalOuGlobal || item.cidade === cidadeSelecionada;
+          })
+        : lista;
+
+      setNoticiasConecta(filtradas);
+      setIndiceNoticiaRotativa(0);
+      setLoadingNoticiasConecta(false);
+    };
+
+    // 2. INFORMA CIDADE (Comunicados, Palestras e Serviços) -> vai para os 4 cards de DICAS
+    const carregarInformativos = async () => {
+      const agora = new Date();
+      const hojeLocal = new Date(
+        agora.getTime() - agora.getTimezoneOffset() * 60 * 1000
+      )
+        .toISOString()
+        .split('T')[0];
+
+      const { data, error } = await supabase
+        .from('nova_uniao_informa')
+        .select('*')
+        .eq('ativo', true)
+        .or(`publicar_em.is.null,publicar_em.lte.${hojeLocal}`)
+        .or(
+          `encerrar_publicacao_em.is.null,encerrar_publicacao_em.gte.${hojeLocal}`
+        )
+        .order('destaque', { ascending: false })
+        .order('publicar_em', { ascending: false })
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Erro ao carregar Informa Cidade (Dicas):', error);
+        setInformativosHome([]);
+      } else {
+        const filtrados = cidadeSelecionada
+          ? ((data || []) as InformativoCidade[]).filter(
+              (item) => item.cidade === cidadeSelecionada
+            )
+          : ((data || []) as InformativoCidade[]);
+        setInformativosHome(filtrados);
+      }
     };
 
     const carregarProfissionais = async () => {
@@ -296,27 +476,28 @@ export default function Home() {
         query = query.eq('cidade', cidadeSelecionada);
       }
 
-      const { data, error } = await query
-        .order('data_cadastro', { ascending: false })
-        .limit(6);
+      const { data, error } = await query.order('data_cadastro', {
+        ascending: false,
+      });
 
       if (error) {
-        console.error('Erro ao carregar profissionais:', error);
-        setProfissionaisMes([]);
+        console.error('Erro ao carregar profissionais da Agenda Local:', error);
+        setProfissionaisAgenda([]);
       } else {
-        setProfissionaisMes(data || []);
+        setProfissionaisAgenda(data || []);
       }
 
       setLoadingProfissionais(false);
     };
 
-    carregarDestaques();
-    carregarProfissionais();
+    void carregarPatrocinadores();
+    void carregarNoticiasConectaCidade();
+    void carregarInformativos();
+    void carregarProfissionais();
   }, [cidadeSelecionada]);
+
   useEffect(() => {
     const carregarBannersHome = async () => {
-      const agora = new Date().toISOString();
-
       const { data, error } = await supabase
         .from('banners_home')
         .select('*')
@@ -330,30 +511,32 @@ export default function Home() {
         return;
       }
 
-      const bannersValidos = ((data ?? []) as BannerHome[]).filter(
-        (banner) =>
-          (!banner.data_inicio || banner.data_inicio <= agora) &&
-          (!banner.data_fim || banner.data_fim >= agora)
-      );
+      const agora = Date.now();
+
+      const bannersValidos = ((data ?? []) as BannerHome[]).filter((banner) => {
+        const inicio = banner.data_inicio
+          ? new Date(banner.data_inicio).getTime()
+          : null;
+
+        const fim = banner.data_fim
+          ? new Date(banner.data_fim).getTime()
+          : null;
+
+        return (
+          (inicio === null || inicio <= agora) &&
+          (fim === null || fim >= agora)
+        );
+      });
 
       setBannersHome(bannersValidos);
     };
 
     void carregarBannersHome();
   }, []);
-  
-   const bannersPublicidade = bannersHome.filter(
-    (banner) => banner.tipo === 'publicidade'
-  );
 
-  const bannersInstitucionais = bannersHome.filter(
-    (banner) => banner.tipo === 'institucional'
+  const bannersExibidos = bannersHome.filter(
+    (banner) => !banner.local_exibicao || banner.local_exibicao === 'banner_superior'
   );
-
-  const bannersExibidos =
-    bannersPublicidade.length > 0
-      ? bannersPublicidade
-      : bannersInstitucionais;
 
   useEffect(() => {
     if (bannersExibidos.length <= 1) {
@@ -372,14 +555,79 @@ export default function Home() {
     };
   }, [bannersExibidos.length]);
 
+  useEffect(() => {
+    if (noticiasConecta.length <= 2 || pausarNoticias) {
+      return;
+    }
+
+    const intervalo = window.setInterval(() => {
+      setIndiceNoticiaRotativa((atual) => (atual + 2) % noticiasConecta.length);
+    }, 18000);
+
+    return () => {
+      window.clearInterval(intervalo);
+    };
+  }, [noticiasConecta.length, pausarNoticias]);
+
+  // ROTATIVIDADE AUTOMÁTICA DA AGENDA LOCAL
+  useEffect(() => {
+    if (profissionaisAgenda.length <= 4 || pausarProfissionais) {
+      return;
+    }
+
+    const intervaloProfissionais = window.setInterval(() => {
+      setIndiceProfissionalRotativo(
+        (atual) => (atual + 4) % profissionaisAgenda.length
+      );
+    }, 10000);
+
+    return () => {
+      window.clearInterval(intervaloProfissionais);
+    };
+  }, [profissionaisAgenda.length, pausarProfissionais]);
+
   const bannerHeroAtual =
     bannersExibidos.length > 0
       ? bannersExibidos[indiceBannerHero % bannersExibidos.length]
       : null;
 
   const imagemBannerHero = bannerHeroAtual?.imagem_url || null;
-
   const linkBannerHero = bannerHeroAtual?.link_destino || '/anunciar';
+
+  const ceusPorBanner = [
+    {
+      ceu: 'from-[#BDE3FF] via-[#EAF6FF] to-[#FFF7D6]',
+      sol: 'bg-[#FFD93D] shadow-[0_0_35px_20px_rgba(255,217,61,0.55)]',
+      solPos: 'right-8 top-1/2 -translate-y-1/2',
+      nuvem: 'bg-white/80',
+      nome: 'Manhã',
+    },
+    {
+      ceu: 'from-[#7EC8FF] via-[#A8DCFF] to-[#FFE9A8]',
+      sol: 'bg-[#FF9F1C] shadow-[0_0_35px_20px_rgba(255,159,28,0.55)]',
+      solPos: 'right-10 top-1/2 -translate-y-1/2',
+      nuvem: 'bg-white/70',
+      nome: 'Tarde',
+    },
+    {
+      ceu: 'from-[#FF8A3D] via-[#FF5E7A] to-[#7A3FF2]',
+      sol: 'bg-[#FFE27A] shadow-[0_0_40px_25px_rgba(255,226,122,0.6)]',
+      solPos: 'right-1/2 top-1/2 -translate-y-1/2 translate-x-1/2',
+      nuvem: 'bg-white/30',
+      nome: 'Entardecer',
+    },
+    {
+      ceu: 'from-[#0A2540] via-[#123F6B] to-[#2A6CBF]',
+      sol: 'bg-[#FFE9A8] shadow-[0_0_35px_20px_rgba(255,233,168,0.4)]',
+      solPos: 'right-8 top-1/2 -translate-y-1/2',
+      nuvem: 'bg-white/20',
+      nome: 'Noite',
+    },
+  ];
+
+  const ceuAtual = ceusPorBanner[
+    indiceBannerHero % ceusPorBanner.length
+  ];
 
   const bannerAnterior = () => {
     if (bannersExibidos.length <= 1) return;
@@ -392,12 +640,36 @@ export default function Home() {
   };
 
   const proximoBanner = () => {
-  if (bannersExibidos.length <= 1) return;
+    if (bannersExibidos.length <= 1) return;
 
-  setIndiceBannerHero(
-    (indiceAtual) => (indiceAtual + 1) % bannersExibidos.length
-  );
-};
+    setIndiceBannerHero(
+      (indiceAtual) => (indiceAtual + 1) % bannersExibidos.length
+    );
+  };
+
+  // 2 notícias rotativas do CONECTA CIDADE (Minas Gerais, Brasil e Mundo)
+  const noticiasRotativasVisiveis: NoticiaConectaCidade[] =
+    noticiasConecta.length === 0
+      ? []
+      : noticiasConecta.length <= 2
+        ? noticiasConecta
+        : [
+            noticiasConecta[indiceNoticiaRotativa % noticiasConecta.length],
+            noticiasConecta[(indiceNoticiaRotativa + 1) % noticiasConecta.length],
+          ];
+
+  // 4 cards de DICAS puxando direto do INFORMA CIDADE (nova_uniao_informa)
+  const noticiasParaDicas: InformativoCidade[] = informativosHome.slice(0, 4);
+
+  // 4 cards rotativos de TODOS os profissionais da Agenda Local
+  const ateQuatroProfissionais: Profissional[] =
+    profissionaisAgenda.length <= 4
+      ? profissionaisAgenda
+      : Array.from({ length: 4 }, (_, i) =>
+          profissionaisAgenda[
+            (indiceProfissionalRotativo + i) % profissionaisAgenda.length
+          ]
+        );
 
   const pesquisar = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -473,757 +745,764 @@ export default function Home() {
     router.push(`/promocoes${parametroCidade}`);
   };
 
+  const queryCidade = cidadeSelecionada
+    ? `?cidade=${encodeURIComponent(cidadeSelecionada)}`
+    : '';
+
+  const faixasTopDicas = [
+    'bg-gradient-to-r from-purple-800 via-purple-600 to-fuchsia-600',
+    'bg-gradient-to-r from-[#C2410C] via-[#EA580C] to-[#FF8A3D]',
+    'bg-gradient-to-r from-[#0A2540] via-[#123F6B] to-[#1E5AA8]',
+    'bg-gradient-to-r from-emerald-800 via-emerald-600 to-teal-500',
+  ];
+
   return (
-    <main className="bg-white">
-{/* HERO COMPACTO */}
-<section className="relative overflow-hidden min-h-[420px] sm:min-h-[440px] lg:min-h-[500px] flex items-center">
+    <main className="bg-[#F2F4F7] text-slate-900">
+      {/* HERO METÁLICA ESCOVADA */}
+      <section className="mx-auto max-w-7xl px-3 pt-5 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-3xl border border-[#2E6BB0] bg-gradient-to-br from-[#0A2540] via-[#123F6B] to-[#1E5AA8] p-4 pb-16 text-white shadow-xl sm:p-6 sm:pb-16 lg:pb-16">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -skew-x-12 bg-gradient-to-r from-transparent via-white/10 to-transparent"
+          />
 
-  <Image
-    src="/images/hero-conecta-cidade.png"
-    alt="Vista de uma cidade de Minas Gerais"
-    fill
-    preload
-    sizes="100vw"
-    className="object-cover object-center"
-  />
+          <div className="relative z-10 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-center">
+            {/* METADE ESQUERDA CENTRALIZADA */}
+            <div className="flex flex-col items-center text-center">
+              <div className="inline-flex h-8 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 text-xs font-semibold text-white">
+                <span className="h-2 w-2 rounded-full bg-[#EA580C]" />
+                <span>Sua cidade conectada a novas oportunidades</span>
+              </div>
 
-  <div className="absolute inset-0 bg-black/55" />
+              <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-[34px] lg:leading-tight">
+                Várias cidades{' '}
+                <span className="bg-gradient-to-b from-[#FF8A3D] via-[#EA580C] to-[#C2410C] bg-clip-text text-transparent">
+                  conectadas
+                </span>{' '}
+                em um só lugar
+              </h1>
 
-  <div className="relative z-10 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-10 sm:py-12 lg:py-14 text-white">
+              <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-[#CBDFF3] sm:text-sm">
+                Anuncie e encontre imóveis, veículos, serviços, comércios locais e produtos direto do produtor.
+              </p>
 
-    <InstallAppPrompt />
-
-    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(320px,440px)] gap-8 lg:gap-10 items-center">
-
-      {/* CONTEÚDO DO HERO */}
-      <div className="text-center lg:text-left">
-
-        <div className="inline-flex items-center bg-white/15 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/20 mb-5">
-          <span className="text-xs sm:text-sm font-medium">
-            Portal Comercial e Informativo
-          </span>
-        </div>
-
-        <h1 className="max-w-4xl mx-auto lg:mx-0 lg:text-center text-4xl sm:text-5xl lg:text-[48px] font-extrabold leading-tight tracking-tight">
-          Tudo da sua
-          <span className="text-orange-400"> cidade </span>
-          em um só lugar
-        </h1>
-
-        <p className="max-w-2xl mx-auto lg:mx-0 text-base sm:text-lg text-white/90 mt-4 leading-relaxed">
-          Anuncie e encontre imóveis, veículos, serviços, comércios locais e produtos direto do produtor.
-        </p>
-
-        <form
-          onSubmit={pesquisar}
-          className="max-w-2xl mx-auto lg:mx-0 mt-7"
-        >
-          <div className="flex flex-col sm:flex-row gap-2 bg-white rounded-2xl p-2 shadow-2xl">
-            <input
-              type="text"
-              value={termoBusca}
-              onChange={(event) => setTermoBusca(event.target.value)}
-              placeholder="O que você procura hoje?"
-              className="min-w-0 flex-1 h-12 sm:h-13 rounded-xl bg-white text-slate-800 px-4 sm:px-5 text-base focus:outline-none"
-            />
-
-            <select
-              value={cidadeSelecionada}
-              onChange={(event) => setCidadeSelecionada(event.target.value)}
-              aria-label="Selecionar cidade"
-              className="min-w-0 sm:w-52 h-12 sm:h-13 rounded-xl bg-slate-50 text-slate-800 px-4 text-sm sm:text-base focus:outline-none border border-slate-200"
-            >
-              <option value="">Todas as cidades</option>
-
-              {cidades.map((cidade) => (
-                <option key={cidade.id} value={cidade.nome}>
-                  {cidade.nome}
-                </option>
-              ))}
-            </select>
-
-            <button
-              type="submit"
-              className="h-12 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition shrink-0"
-            >
-              Pesquisar
-            </button>
-          </div>
-        </form>
-
-        <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 mt-5">
-          <Link
-            href="/anunciar"
-            className="inline-flex items-center justify-center bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl font-bold text-sm sm:text-base transition shadow-lg"
-          >
-            Anunciar Grátis
-          </Link>
-
-          <Link
-            href="/planos"
-            className="inline-flex items-center justify-center bg-white/20 backdrop-blur-md hover:bg-white/30 border border-white/40 text-white px-6 py-3 rounded-xl font-bold text-sm sm:text-base transition"
-          >
-            Ver Planos
-          </Link>
-        </div>
-      </div>
-
-      {/* BANNER PUBLICITÁRIO */}
-      <div className="w-full max-w-[440px] mx-auto lg:ml-auto lg:mr-[-60px]">
-
-        {imagemBannerHero && bannerHeroAtual ? (
-          <>
-            <div className="relative">
-
-              <Link
-                href={linkBannerHero}
-             aria-label={`Abrir anúncio: ${bannerHeroAtual.titulo}`}
-className="relative block w-full aspect-[4/3] overflow-hidden rounded-2xl border border-white/30 bg-white/10 shadow-2xl"
+              {/* BUSCA ÚNICA DENTRO DA HERO */}
+              <form
+                onSubmit={pesquisar}
+                className="mt-4 flex w-full max-w-xl flex-col gap-2 sm:flex-row"
               >
-                <CardImage
-                  src={imagemBannerHero}
-                  alt={bannerHeroAtual.titulo}
-                  sizes="(max-width: 1024px) 100vw, 440px"
-                  className="object-cover"
+                <input
+                  type="text"
+                  value={termoBusca}
+                  onChange={(event) => setTermoBusca(event.target.value)}
+                  placeholder="Buscar anúncios, horários de ônibus, empresas..."
+                  className="h-10 min-w-0 flex-1 rounded-xl border border-[#D7E2F0] bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#FF8A3D] focus:outline-none"
                 />
-              </Link>
 
-              {bannersExibidos.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={bannerAnterior}
-                    aria-label="Banner anterior"
-                    className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center text-2xl leading-none transition shadow-lg"
-                  >
-                    ‹
-                  </button>
+                <select
+                  value={cidadeSelecionada}
+                  onChange={(event) => setCidadeSelecionada(event.target.value)}
+                  aria-label="Selecionar cidade"
+                  className="h-10 min-w-0 rounded-xl border border-[#D7E2F0] bg-white px-3 text-sm font-medium text-[#0A2540] focus:border-[#2E6BB0] focus:outline-none sm:w-40"
+                >
+                  <option value="">Todas as cidades</option>
+                  {cidades.map((cidade) => (
+                    <option key={cidade.id} value={cidade.nome}>
+                      {cidade.nome}
+                    </option>
+                  ))}
+                </select>
 
-                  <button
-  type="button"
-  onClick={proximoBanner}
-  aria-label="Próximo banner"
-  className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center text-2xl leading-none transition shadow-lg"
->
-  ›
-</button>
-                </>
-              )}
+                <button
+                  type="submit"
+                  className="h-10 shrink-0 rounded-xl border border-[#2E6BB0] bg-[#0B2A5B] px-4 text-sm font-semibold text-white transition hover:bg-[#0A2540]"
+                >
+                  Buscar
+                </button>
+              </form>
+
+              {/* BOTÕES PRINCIPAIS */}
+              <div className="mt-3.5 flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  href="/anunciar"
+                  className="inline-flex h-10 items-center justify-center rounded-xl bg-gradient-to-b from-[#FF8A3D] via-[#EA580C] to-[#C2410C] px-5 text-xs font-bold text-white shadow-sm transition hover:brightness-105 sm:text-sm"
+                >
+                  Anunciar Grátis
+                </Link>
+
+                <Link
+                  href="/planos"
+                  className="inline-flex h-10 items-center justify-center rounded-xl border border-[#D7E2F0] bg-white px-5 text-xs font-semibold text-[#0A2540] transition hover:bg-[#F2F4F7] sm:text-sm"
+                >
+                  Ver Planos
+                </Link>
+              </div>
             </div>
 
-            {bannersExibidos.length > 1 && (
-              <div className="flex items-center justify-center gap-2 mt-3">
-                {bannersExibidos.map((banner, indice) => (
-                  <button
-                    key={banner.id}
-                    type="button"
-                    onClick={() => setIndiceBannerHero(indice)}
-                    aria-label={`Ir para banner ${indice + 1}`}
-                    className={`h-2.5 rounded-full transition-all ${
-                      indice === indiceBannerHero
-                        ? 'w-7 bg-orange-400'
-                        : 'w-2.5 bg-white/60 hover:bg-white'
-                    }`}
-                  />
-                ))}
-              </div>
-            )}
+            {/* METADE DIREITA: BANNER COM CÉU ROTATIVO */}
+            <div className="flex flex-col justify-center">
+              {imagemBannerHero && bannerHeroAtual ? (
+                <div className="space-y-2.5">
+                  <div className="group/banner relative overflow-hidden rounded-2xl border border-white/60 bg-white shadow-xl transition-all duration-500 hover:border-[#FF8A3D]">
+                    {/* FAIXA DO CÉU, SOL E NUVENS */}
+                    <div
+                      className={`relative h-[52px] overflow-hidden bg-gradient-to-r transition-all duration-1000 ${ceuAtual.ceu}`}
+                    >
+                      <span
+                        className={`absolute h-11 w-11 rounded-full transition-all duration-1000 ${ceuAtual.sol} ${ceuAtual.solPos}`}
+                      />
 
-          </>
-        ) : (
-          <Link
-            href="/anunciar"
-            className="flex w-full aspect-[16/9] items-center justify-center rounded-2xl border border-white/30 bg-black/25 backdrop-blur-sm shadow-2xl"
-          >
-            <span className="text-center text-sm sm:text-base font-semibold text-white px-6">
-              Anuncie sua empresa aqui
-            </span>
-          </Link>
-        )}
+                      <span className={`absolute left-5 top-3 h-3 w-16 rounded-full blur-[1px] ${ceuAtual.nuvem}`} />
+                      <span className={`absolute left-12 top-7 h-2.5 w-12 rounded-full blur-[1px] ${ceuAtual.nuvem}`} />
+                      <span className={`absolute left-1/3 top-2 h-2.5 w-10 rounded-full blur-[1px] ${ceuAtual.nuvem}`} />
 
-      </div>
-    </div>
-  </div>
-</section>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/50 bg-white/25 text-white shadow-lg backdrop-blur-md">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-6 w-6">
+                            <rect x="4" y="7" width="16" height="14" rx="2" />
+                            <path d="M9 7V3h6v4M8 11h3v3H8zm5 0h3v3h-3zm-5 5h3v3H8zm5 0h3v3h-3z" />
+                          </svg>
+                        </div>
+                      </div>
 
-      {/* NOVIDADES */}
-      <section className="max-w-7xl mx-auto px-6 py-16">
-        <div className="flex items-end justify-between gap-4 mb-8">
-          <div>
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-900">
-              Novidades
-            </h2>
+                      <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
+                        <span className="h-1.5 w-1.5 rounded-full bg-white/70" />
+                        <span className="h-1.5 w-5 rounded-full bg-[#EA580C]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-white/70" />
+                      </div>
+                    </div>
 
-            <p className="text-slate-500 mt-2">
-              Confira as novidades.
-            </p>
+                    {/* IMAGEM DO ANÚNCIO E TÍTULO */}
+                    <Link
+                      href={linkBannerHero}
+                      aria-label={`Abrir banner: ${bannerHeroAtual.titulo}`}
+                      className="relative block aspect-[16/9] max-h-[290px] w-full overflow-hidden bg-white sm:max-h-[320px]"
+                    >
+                      <CardImage
+                        src={imagemBannerHero}
+                        alt={bannerHeroAtual.titulo}
+                        sizes="(max-width: 1024px) 100vw, 560px"
+                        className="object-contain bg-white"
+                      />
+                    </Link>
+
+                    {/* SETAS DE NAVEGAÇÃO */}
+                    {bannersExibidos.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={bannerAnterior}
+                          aria-label="Banner anterior"
+                          className="absolute left-2.5 top-[calc(50%+26px)] z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-[#0A2540]/85 text-2xl leading-none text-white shadow-md transition hover:scale-110 hover:bg-[#EA580C]"
+                        >
+                          ‹
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={proximoBanner}
+                          aria-label="Próximo banner"
+                          className="absolute right-2.5 top-[calc(50%+26px)] z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-[#EA580C] text-2xl leading-none text-white shadow-md transition hover:scale-110 hover:bg-[#C2410C]"
+                        >
+                          ›
+                        </button>
+                      </>
+                    )}
+                  </div>
+
+                  {/* INDICADORES DOS BANNERS */}
+                  {bannersExibidos.length > 1 && (
+                    <div className="flex items-center justify-between px-1">
+                      <div className="flex items-center gap-1.5">
+                        {bannersExibidos.map((banner, indice) => (
+                          <button
+                            key={banner.id}
+                            type="button"
+                            onClick={() => setIndiceBannerHero(indice)}
+                            aria-label={`Ir para banner ${indice + 1}`}
+                            className={`h-2 rounded-full transition-all ${
+                              indice === indiceBannerHero
+                                ? 'w-6 bg-gradient-to-r from-[#FF8A3D] to-[#EA580C]'
+                                : 'w-2 bg-white/35 hover:bg-white/65'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  href="/anunciar"
+                  className="relative flex aspect-[16/9] max-h-[260px] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-[#2E6BB0] bg-gradient-to-br from-[#BDE3FF] via-[#FFE9A8] to-[#FF8A3D] p-6 text-center shadow-lg sm:max-h-[290px]"
+                >
+                  <span className="absolute right-8 top-6 h-12 w-12 rounded-full bg-[#FFD93D] shadow-[0_0_40px_25px_rgba(255,217,61,0.5)]" />
+                  <span className="absolute left-6 top-8 h-3 w-16 rounded-full bg-white/80" />
+                  <span className="relative text-sm font-bold text-[#0A2540]">
+                    Sua empresa em destaque!
+                  </span>
+                  <span className="relative mt-1 text-xs text-[#0A2540]">
+                    Clique aqui para anunciar no portal
+                  </span>
+                </Link>
+              )}
+            </div>
           </div>
 
-          <Link
-            href="/anunciar"
-            className="shrink-0 text-orange-600 font-semibold hover:text-orange-700 transition"
-          >
-            Ver todas →
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-          {categoriasNovidades.map((categoria) => (
-            <CategoryCard
-              key={categoria.rota}
-              category={categoria}
-              cidadeSelecionada={cidadeSelecionada}
-            />
-          ))}
+          {/* BOTÃO COMPACTO BAIXAR APP BEM NA BORDA INFERIOR ESQUERDA DA HERO */}
+          <div className="relative z-20 mt-4 flex w-full justify-start lg:absolute lg:bottom-3 lg:left-6 lg:mt-0 lg:w-auto">
+            <InstallAppPrompt />
+          </div>
         </div>
       </section>
 
-   {/* DESTAQUES */}
-<section className="bg-slate-50 py-16">
-  <div className="max-w-7xl mx-auto px-6">
-    <div className="flex items-center justify-between gap-4 mb-8">
-      <div>
-        <h2 className="text-3xl md:text-4xl font-bold text-slate-900">
-          Destaques
-        </h2>
+      {/* --- ACESSO RÁPIDO CATEGORIAS --- (RÓTULO SOMENTE NO CELULAR; NO COMPUTADOR TODOS VISÍVEIS DIRETO) */}
+      <section className="mx-auto max-w-7xl px-3 pt-4 sm:px-6 lg:px-8">
+        <div className="rounded-2xl border border-[#D7E2F0] bg-white px-3.5 py-3 shadow-2xs sm:px-5">
+          <p className="mb-2.5 text-center text-[11px] font-extrabold tracking-[0.16em] text-[#0A2540] uppercase sm:hidden">
+            --- ACESSO RÁPIDO CATEGORIAS ---
+          </p>
 
-        <p className="text-slate-500 mt-2">
-          Anúncios com maior visibilidade no Conecta Cidade.
-        </p>
-      </div>
-
-      <Link
-        href="/planos"
-        className="shrink-0 text-orange-600 font-semibold hover:text-orange-700 transition"
-      >
-        Conhecer planos →
-      </Link>
-    </div>
-
-    {loadingDestaques ? (
-      <p className="text-center text-slate-500 py-16">
-        Carregando destaques...
-      </p>
-    ) : (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-5">
-        {Array.from({ length: 6 }).map((_, indice) => (
-          <DestaqueRotativoCard
-            key={indice}
-            anuncios={destaques}
-            posicao={indice}
-          />
-        ))}
-      </div>
-    )}
-  </div>
-</section>
-     {/* PROFISSIONAL DO MÊS */}
-<section className="max-w-7xl mx-auto px-6 py-16">
-  <div className="flex items-center justify-between gap-4 mb-8">
-    <div>
-      <h2 className="text-3xl md:text-4xl font-bold text-slate-900">
-        Profissional do Mês
-      </h2>
-
-      <p className="text-slate-500 mt-2">
-        Conheça profissionais e empresas da Agenda Local.
-      </p>
-    </div>
-
-    <Link
-      href="/agenda-local"
-      className="shrink-0 text-orange-600 font-semibold hover:text-orange-700 transition"
-    >
-      Ver todos →
-    </Link>
-  </div>
-
-  {loadingProfissionais ? (
-    <p className="text-center text-slate-500 py-16">
-      Carregando profissionais...
-    </p>
-  ) : (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-5">
-      {Array.from({ length: 6 }).map((_, indice) => (
-        <ProfissionalRotativoCard
-          key={indice}
-          profissionais={profissionaisMes}
-          posicao={indice}
-        />
-      ))}
-    </div>
-  )}
-</section>
-   {/* CARDS COMERCIAIS */}
-<section className="bg-slate-50 py-16">
-  <div className="max-w-7xl mx-auto px-6">
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-      {/* ANUNCIE AGORA */}
-      <article
-        className="
-          relative
-          min-h-[300px]
-          overflow-hidden
-          rounded-3xl
-          border
-          border-orange-200
-          bg-gradient-to-br
-          from-orange-50
-          via-white
-          to-orange-100
-          p-8
-          hover:shadow-xl
-          hover:-translate-y-1
-          transition-all
-          duration-300
-        "
-      >
-        {/* Elementos decorativos */}
-        <div className="absolute -right-16 -top-16 w-48 h-48 rounded-full bg-orange-200/40" />
-        <div className="absolute right-8 bottom-8 w-24 h-24 rounded-full bg-orange-300/20" />
-
-        <div className="relative z-10 h-full flex flex-col">
-          <div
-            className="
-              w-14
-              h-14
-              rounded-2xl
-              bg-orange-600
-              text-white
-              flex
-              items-center
-              justify-center
-              shadow-lg
-              mb-6
-            "
-          >
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              className="w-7 h-7 fill-none stroke-current stroke-2"
-            >
-              <path d="M3 11v2" />
-              <path d="M6 9v6" />
-              <path d="M9 7v10" />
-              <path d="M12 5v14" />
-              <path d="m15 8 6-3v14l-6-3Z" />
-              <path d="M9 17v3a1 1 0 0 0 1 1h2" />
-            </svg>
+          <div className="flex items-center gap-2.5 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center sm:overflow-visible sm:pb-0">
+            {pilulasCategorias.map((pilula) => (
+              <Link
+                key={pilula.href}
+                href={`${pilula.href}${queryCidade}`}
+                className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full border border-[#D7E2F0] bg-[#F2F4F7] px-4 py-2 text-xs font-bold text-[#0A2540] transition hover:border-[#2E6BB0] hover:bg-white hover:text-[#EA580C] sm:text-sm"
+              >
+                {pilula.label}
+              </Link>
+            ))}
           </div>
-
-          <p className="text-orange-600 text-xs font-bold uppercase tracking-[0.18em]">
-            Mais visibilidade
-          </p>
-
-          <h3 className="text-2xl md:text-3xl font-extrabold text-slate-900 mt-2">
-            Anuncie Agora
-          </h3>
-
-          <p className="text-slate-600 leading-relaxed mt-3 max-w-sm">
-            Divulgue produtos, serviços, imóveis, veículos ou sua empresa
-            para moradores da sua cidade.
-          </p>
-
-          <ul className="space-y-2 text-sm text-slate-700 mt-5 mb-7">
-            <li className="flex items-center gap-2">
-              <span className="text-orange-600 font-bold">✓</span>
-              Plano gratuito disponível
-            </li>
-
-            <li className="flex items-center gap-2">
-              <span className="text-orange-600 font-bold">✓</span>
-              Cadastro rápido e simples
-            </li>
-          </ul>
-
-          <Link
-            href="/anunciar"
-            className="
-              mt-auto
-              w-fit
-              inline-flex
-              items-center
-              justify-center
-              gap-2
-              bg-orange-600
-              hover:bg-orange-700
-              text-white
-              px-6
-              py-3
-              rounded-xl
-              font-semibold
-              transition
-              shadow-md
-            "
-          >
-            Publicar anúncio
-            <span aria-hidden="true">→</span>
-          </Link>
         </div>
-      </article>
+      </section>
 
-      {/* PLANOS */}
-      <article
-        className="
-          relative
-          min-h-[300px]
-          overflow-hidden
-          rounded-3xl
-          border
-          border-amber-200
-          bg-gradient-to-br
-          from-amber-50
-          via-white
-          to-yellow-100
-          p-8
-          hover:shadow-xl
-          hover:-translate-y-1
-          transition-all
-          duration-300
-        "
-      >
-        <div className="absolute -right-16 -top-16 w-48 h-48 rounded-full bg-amber-200/40" />
-        <div className="absolute right-8 bottom-8 w-24 h-24 rounded-full bg-yellow-300/20" />
+      {/* 1. DESTAQUES (5 CARDS ROTATIVOS POR CATEGORIA) */}
+      <section className="mx-auto max-w-7xl px-3 py-8 sm:px-6 lg:px-8">
+        <div className="mb-4 flex items-end justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-bold text-[#0A2540] sm:text-3xl">
+              Destaques
+            </h2>
 
-        <div className="relative z-10 h-full flex flex-col">
-          <div
-            className="
-              w-14
-              h-14
-              rounded-2xl
-              bg-amber-500
-              text-white
-              flex
-              items-center
-              justify-center
-              shadow-lg
-              mb-6
-            "
-          >
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              className="w-7 h-7 fill-none stroke-current stroke-2"
-            >
-              <path d="m3 7 4 4 5-7 5 7 4-4-2 11H5Z" />
-              <path d="M5 21h14" />
-            </svg>
-          </div>
-
-          <p className="text-amber-600 text-xs font-bold uppercase tracking-[0.18em]">
-            Ganhe destaque
-          </p>
-
-          <h3 className="text-2xl md:text-3xl font-extrabold text-slate-900 mt-2">
-            Planos e Preços
-          </h3>
-
-          <p className="text-slate-600 leading-relaxed mt-3 max-w-sm">
-            Escolha o plano ideal para aumentar a exposição do seu anúncio
-            e atrair mais clientes.
-          </p>
-
-          <div className="mt-5 mb-7">
-            <p className="text-xs text-slate-500">
-              Planos a partir de
-            </p>
-
-            <p className="text-3xl font-extrabold text-slate-900">
-              R$ 0,00
-              <span className="text-sm font-normal text-slate-500">
-                {' '}/ mês
-              </span>
+            <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">
+              Anúncios em destaque e planos de visibilidade por categoria.
             </p>
           </div>
 
           <Link
             href="/planos"
-            className="
-              mt-auto
-              w-fit
-              inline-flex
-              items-center
-              justify-center
-              gap-2
-              bg-amber-500
-              hover:bg-amber-600
-              text-white
-              px-6
-              py-3
-              rounded-xl
-              font-semibold
-              transition
-              shadow-md
-            "
+            className="shrink-0 text-xs font-semibold text-[#EA580C] transition hover:text-[#C2410C] sm:text-sm"
           >
-            Conhecer planos
-            <span aria-hidden="true">→</span>
+            Conhecer planos →
           </Link>
         </div>
-      </article>
 
-      {/* AGENDA LOCAL */}
-      <article
-        className="
-          relative
-          min-h-[300px]
-          overflow-hidden
-          rounded-3xl
-          border
-          border-emerald-200
-          bg-gradient-to-br
-          from-emerald-50
-          via-white
-          to-teal-100
-          p-8
-          hover:shadow-xl
-          hover:-translate-y-1
-          transition-all
-          duration-300
-        "
-      >
-        <div className="absolute -right-16 -top-16 w-48 h-48 rounded-full bg-emerald-200/40" />
-        <div className="absolute right-8 bottom-8 w-24 h-24 rounded-full bg-teal-300/20" />
-
-        <div className="relative z-10 h-full flex flex-col">
-          <div
-            className="
-              w-14
-              h-14
-              rounded-2xl
-              bg-emerald-600
-              text-white
-              flex
-              items-center
-              justify-center
-              shadow-lg
-              mb-6
-            "
-          >
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              className="w-7 h-7 fill-none stroke-current stroke-2"
-            >
-              <rect
-                x="3"
-                y="5"
-                width="18"
-                height="16"
-                rx="2"
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+          {abasDestaque.map((aba) =>
+            aba.categoriaBanco === 'Promoções' ? (
+              <DestaqueComercioDuplo
+                key={aba.rota}
+                aba={aba}
+                cidadeSelecionada={cidadeSelecionada}
               />
-              <path d="M16 3v4" />
-              <path d="M8 3v4" />
-              <path d="M3 10h18" />
-              <path d="M8 14h3" />
-              <path d="M8 17h6" />
-            </svg>
-          </div>
+            ) : (
+              <DestaqueAbaRotativaCard
+                key={aba.rota}
+                aba={aba}
+                cidadeSelecionada={cidadeSelecionada}
+              />
+            )
+          )}
+        </div>
+      </section>
 
-          <p className="text-emerald-600 text-xs font-bold uppercase tracking-[0.18em]">
-            Serviços da cidade
-          </p>
-
-          <h3 className="text-2xl md:text-3xl font-extrabold text-slate-900 mt-2">
-            Agenda Local
-          </h3>
-
-          <p className="text-slate-600 leading-relaxed mt-3 max-w-sm">
-            Encontre profissionais e empresas ou cadastre seu serviço para
-            ser encontrado pelos moradores.
-          </p>
-
-          <ul className="space-y-2 text-sm text-slate-700 mt-5 mb-7">
-            <li className="flex items-center gap-2">
-              <span className="text-emerald-600 font-bold">✓</span>
-              Profissionais e serviços locais
-            </li>
-
-            <li className="flex items-center gap-2">
-              <span className="text-emerald-600 font-bold">✓</span>
-              Contato direto pelo WhatsApp
-            </li>
-          </ul>
-
-          <div className="mt-auto flex flex-wrap gap-3">
-            <Link
-              href="/agenda-local"
-              className="
-                inline-flex
-                items-center
-                justify-center
-                gap-2
-                bg-emerald-600
-                hover:bg-emerald-700
-                text-white
-                px-5
-                py-3
-                rounded-xl
-                font-semibold
-                transition
-                shadow-md
-              "
+      {/* 2. SEÇÃO DIVIDIDA: CONECTA CIDADE NOTÍCIAS (MINAS, BRASIL E MUNDO) + AGENDA LOCAL (4 CARDS VERTICAIS) */}
+      <section className="border-y border-[#D7E2F0] bg-white py-9">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+            {/* COLUNA ESQUERDA: CARD ESTILO ABA JORNALÍSTICA AZUL CINTILANTE PUXANDO NOTÍCIAS DE CONECTA CIDADE */}
+            <div
+              onMouseEnter={() => setPausarNoticias(true)}
+              onMouseLeave={() => setPausarNoticias(false)}
+              className="relative flex flex-col overflow-hidden rounded-2xl border border-[#2E6BB0] bg-gradient-to-br from-[#0A2540] via-[#123F6B] to-[#1E5AA8] p-4 text-white shadow-md lg:col-span-4"
             >
-              Abrir Agenda
-              <span aria-hidden="true">→</span>
-            </Link>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 -skew-x-12 bg-gradient-to-r from-transparent via-white/10 to-transparent"
+              />
 
-            <Link
-              href="/agenda-local/cadastro"
-              className="
-                inline-flex
-                items-center
-                justify-center
-                border
-                border-emerald-300
-                bg-white/80
-                hover:bg-white
-                text-emerald-700
-                px-5
-                py-3
-                rounded-xl
-                font-semibold
-                transition
-              "
+              <div className="relative z-10 mb-1 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#38BDF8] shadow-[0_0_10px_#38BDF8]" />
+                  <h2 className="text-xs font-extrabold tracking-[0.14em] text-white uppercase sm:text-sm">
+                    Conecta Cidade
+                  </h2>
+                </div>
+
+                <Link
+                  href={`/nova-uniao-informa${queryCidade}`}
+                  className="text-xs font-semibold text-[#7DD3FC] transition hover:text-white"
+                >
+                  Ver todos →
+                </Link>
+              </div>
+
+              <p className="relative z-10 mb-3 text-[11px] leading-snug text-[#CBDFF3]">
+                Informações de Minas Gerais, Brasil e Mundo lidas aqui mesmo no portal, com indicação da fonte.
+              </p>
+
+              {loadingNoticiasConecta ? (
+                <div className="relative z-10 flex min-h-[164px] items-center justify-center rounded-xl border border-[#D7E2F0] bg-white p-3 text-xs text-slate-500">
+                  Carregando notícias...
+                </div>
+              ) : noticiasRotativasVisiveis.length > 0 ? (
+                <div className="relative z-10 grid grid-cols-1 gap-2.5">
+                  {noticiasRotativasVisiveis.map((noticia) => {
+                    const hrefNoticia = `/nova-uniao-informa?noticia=${encodeURIComponent(
+                      noticia.id
+                    )}${
+                      cidadeSelecionada
+                        ? `&cidade=${encodeURIComponent(cidadeSelecionada)}`
+                        : ''
+                    }`;
+
+                    return (
+                      <article
+                        key={noticia.id}
+                        className="flex min-h-[76px] items-center gap-3 rounded-xl border border-[#D7E2F0] bg-white p-2.5 text-slate-900 shadow-2xs transition hover:border-[#38BDF8]"
+                      >
+                        <Link
+                          href={hrefNoticia}
+                          aria-label={`Ler notícia: ${noticia.titulo}`}
+                          className="relative h-14 w-16 shrink-0 overflow-hidden rounded-lg border border-[#D7E2F0] bg-[#F2F4F7]"
+                        >
+                          <CardImage
+                            src={obterImagemNoticia(
+                              noticia as unknown as Record<string, unknown>
+                            )}
+                            alt={noticia.titulo}
+                            sizes="80px"
+                            className="object-cover"
+                          />
+                        </Link>
+
+                        <div className="min-w-0 flex-1">
+                          <Link href={hrefNoticia} className="group block">
+                            <h3 className="line-clamp-2 text-xs leading-snug font-bold text-[#0A2540] transition group-hover:text-[#EA580C] sm:text-sm">
+                              {noticia.titulo}
+                            </h3>
+                          </Link>
+
+                          <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                            {formatarSubtituloNoticia(noticia, cidadeSelecionada)}
+                          </p>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="relative z-10 flex min-h-[164px] items-center justify-between gap-3 rounded-xl border border-[#D7E2F0] bg-white p-4 text-slate-900">
+                  <p className="text-xs text-slate-600">
+                    Nenhuma notícia ativa no momento.
+                  </p>
+                  <Link
+                    href={`/nova-uniao-informa${queryCidade}`}
+                    className="shrink-0 text-xs font-semibold text-[#EA580C] hover:text-[#C2410C]"
+                  >
+                    Ver todos →
+                  </Link>
+                </div>
+              )}
+
+              {noticiasConecta.length > 2 && (
+                <div className="relative z-10 mt-2.5 flex items-center justify-end gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPausarNoticias(true);
+                      setIndiceNoticiaRotativa((atual) =>
+                        atual - 2 < 0
+                          ? Math.max(0, noticiasConecta.length - 2)
+                          : atual - 2
+                      );
+                    }}
+                    aria-label="Notícias anteriores"
+                    className="flex h-6 w-6 items-center justify-center rounded-md border border-white/25 bg-white/15 text-xs font-bold text-white transition hover:bg-white/25"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPausarNoticias(true);
+                      setIndiceNoticiaRotativa(
+                        (atual) => (atual + 2) % noticiasConecta.length
+                      );
+                    }}
+                    aria-label="Próximas notícias"
+                    className="flex h-6 w-6 items-center justify-center rounded-md border border-white/25 bg-white/15 text-xs font-bold text-white transition hover:bg-white/25"
+                  >
+                    ›
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* AGENDA LOCAL: 4 cards verticais rotativos entre todos os profissionais */}
+            <div
+              onMouseEnter={() => setPausarProfissionais(true)}
+              onMouseLeave={() => setPausarProfissionais(false)}
+              className="flex flex-col rounded-2xl border border-[#D7E2F0] bg-[#F2F4F7] p-4 lg:col-span-8"
             >
-              Cadastrar serviço
-            </Link>
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h2 className="text-xs font-extrabold tracking-[0.14em] text-[#0A2540] uppercase sm:text-sm">
+                  Agenda Local
+                </h2>
+
+                <div className="flex items-center gap-2">
+                  {profissionaisAgenda.length > 4 && (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPausarProfissionais(true);
+                          setIndiceProfissionalRotativo((atual) =>
+                            atual - 4 < 0
+                              ? Math.max(0, profissionaisAgenda.length - 4)
+                              : atual - 4
+                          );
+                        }}
+                        aria-label="Profissionais anteriores"
+                        className="flex h-6 w-6 items-center justify-center rounded-md border border-[#D7E2F0] bg-white text-xs font-bold text-[#0A2540] transition hover:border-[#2E6BB0] hover:text-[#EA580C]"
+                      >
+                        ‹
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPausarProfissionais(true);
+                          setIndiceProfissionalRotativo(
+                            (atual) => (atual + 4) % profissionaisAgenda.length
+                          );
+                        }}
+                        aria-label="Próximos profissionais"
+                        className="flex h-6 w-6 items-center justify-center rounded-md border border-[#D7E2F0] bg-white text-xs font-bold text-[#0A2540] transition hover:border-[#2E6BB0] hover:text-[#EA580C]"
+                      >
+                        ›
+                      </button>
+                    </div>
+                  )}
+
+                  <Link
+                    href={`/agenda-local${queryCidade}`}
+                    className="text-xs font-semibold text-[#EA580C] transition hover:text-[#C2410C]"
+                  >
+                    Ver todos →
+                  </Link>
+                </div>
+              </div>
+
+              {loadingProfissionais ? (
+                <div className="flex min-h-[196px] items-center justify-center rounded-xl border border-[#D7E2F0] bg-white p-3 text-xs text-slate-500">
+                  Carregando profissionais...
+                </div>
+              ) : ateQuatroProfissionais.length > 0 ? (
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  {ateQuatroProfissionais.map((profissional) => (
+                    <Link
+                      key={profissional.id}
+                      href={`/agenda-local?profissional=${encodeURIComponent(
+                        profissional.id
+                      )}${
+                        cidadeSelecionada
+                          ? `&cidade=${encodeURIComponent(cidadeSelecionada)}`
+                          : ''
+                      }`}
+                      className="group flex flex-col overflow-hidden rounded-xl border border-[#D7E2F0] bg-white transition hover:border-[#2E6BB0]"
+                    >
+                      <div className="relative h-28 w-full shrink-0 overflow-hidden border-b border-[#D7E2F0]/60 bg-white">
+                        <CardImage
+                          src={profissional.foto_url || '/images/nova-uniao.jpg'}
+                          alt={profissional.nome_completo}
+                          sizes="(max-width: 640px) 50vw, 25vw"
+                          className="object-contain p-1.5 transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+
+                      <div className="flex flex-1 flex-col p-2.5 text-center">
+                        <div className="flex items-center justify-center gap-1">
+                          <h3 className="truncate text-xs font-bold text-[#0A2540] transition group-hover:text-[#EA580C]">
+                            {profissional.nome_completo}
+                          </h3>
+
+                          {possuiSeloIndicado(profissional) && (
+                            <span
+                              title="Profissional Indicado"
+                              aria-label="Profissional Indicado"
+                              className="shrink-0 text-xs font-bold text-amber-500"
+                            >
+                              ★
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-slate-600">
+                          {profissional.profissao || profissional.descricao}
+                        </p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex min-h-[196px] items-center justify-between gap-3 rounded-xl border border-dashed border-[#D7E2F0] bg-white p-4">
+                  <p className="text-xs text-slate-600">
+                    Nenhum profissional ativo encontrado.
+                  </p>
+                  <Link
+                    href="/agenda-local/cadastro"
+                    className="shrink-0 text-xs font-semibold text-[#EA580C] hover:text-[#C2410C]"
+                  >
+                    Cadastrar →
+                  </Link>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </article>
+      </section>
 
-    </div>
-  </div>
-</section>
+      {/* 3. PATROCINADORES (APENAS QUANDO HOUVER PAGANTES ATIVOS) */}
+      {patrocinadores.length > 0 && (
+        <section className="mx-auto max-w-7xl px-3 pt-9 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-[#D7E2F0] bg-white p-4 shadow-2xs sm:p-5">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xs font-extrabold tracking-[0.14em] text-[#0A2540] uppercase sm:text-sm">
+                  Patrocinadores
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Marcas e parceiros com plano ativo no portal.
+                </p>
+              </div>
+
+              <Link
+                href="/planos"
+                className="text-xs font-semibold text-[#EA580C] transition hover:text-[#C2410C]"
+              >
+                Seja patrocinador →
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {patrocinadores.slice(0, 4).map((patrocinador) => {
+                const rota = obterRotaCategoria(patrocinador.categoria);
+                const destino = `${rota}?anuncio=${encodeURIComponent(patrocinador.id)}`;
+                const img =
+                  obterPrimeiraImagem(patrocinador.imagens) || '/images/nova-uniao.jpg';
+
+                return (
+                  <Link
+                    key={patrocinador.id}
+                    href={destino}
+                    className="group flex items-center gap-3 rounded-xl border border-[#D7E2F0] bg-[#F2F4F7] p-2.5 transition hover:border-[#2E6BB0] hover:bg-white"
+                  >
+                    <div className="relative h-12 w-14 shrink-0 overflow-hidden rounded-lg border border-[#D7E2F0] bg-white">
+                      <CardImage
+                        src={img}
+                        alt={patrocinador.nome_loja || patrocinador.titulo}
+                        sizes="64px"
+                        className="object-contain p-1"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-bold text-[#0A2540] group-hover:text-[#EA580C]">
+                        {patrocinador.nome_loja || patrocinador.titulo}
+                      </p>
+                      <p className="truncate text-[11px] text-slate-500">
+                        {patrocinador.cidade || cidadeSelecionada || 'Região'} • MG
+                      </p>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 4. DICAS (PUXANDO DIRETAMENTE DA ABA INFORMA CIDADE / nova_uniao_informa) */}
+      {noticiasParaDicas.length > 0 && (
+        <section className="mx-auto max-w-7xl px-3 pt-9 pb-6 sm:px-6 lg:px-8">
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-bold text-[#0A2540] sm:text-2xl">
+                Dicas
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">
+                Conteúdos e oportunidades rápidas para o seu dia a dia.
+              </p>
+            </div>
+
+            <Link
+              href={`/nova-uniao-informa${queryCidade}`}
+              className="shrink-0 text-xs font-semibold text-[#EA580C] transition hover:text-[#C2410C]"
+            >
+              Ver todas →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {noticiasParaDicas.map((noticia, index) => {
+              const destino = `/nova-uniao-informa?noticia=${encodeURIComponent(
+                noticia.id
+              )}${
+                cidadeSelecionada
+                  ? `&cidade=${encodeURIComponent(cidadeSelecionada)}`
+                  : ''
+              }`;
+              const fotoNoticia = obterImagemNoticia(
+                noticia as unknown as Record<string, unknown>
+              );
+
+              return (
+                <Link key={noticia.id} href={destino} className="group block">
+                  <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#D7E2F0] bg-white shadow-2xs transition hover:-translate-y-0.5 hover:border-[#2E6BB0] hover:shadow-md">
+                    <div
+                      className={`h-2 w-full ${faixasTopDicas[index % faixasTopDicas.length]}`}
+                    />
+
+                    <div className="relative h-28 w-full overflow-hidden bg-[#F2F4F7]">
+                      <img
+                        src={fotoNoticia}
+                        alt={noticia.titulo}
+                        loading="lazy"
+                        onError={(e) => {
+                          const alvo = e.currentTarget;
+                          if (
+                            !alvo.src.endsWith(
+                              '/images/categorias/nova-uniao-informa.png'
+                            )
+                          ) {
+                            alvo.src = '/images/categorias/nova-uniao-informa.png';
+                          }
+                        }}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+
+                    <div className="flex flex-1 flex-col justify-between p-3.5">
+                      <div>
+                        <h3 className="line-clamp-2 text-sm font-bold text-[#0A2540] transition group-hover:text-[#EA580C]">
+                          {noticia.titulo}
+                        </h3>
+                        <p className="mt-1 truncate text-[11px] text-slate-500">
+                          {noticia.fonte
+                            ? `Fonte: ${noticia.fonte}`
+                            : `${noticia.cidade || cidadeSelecionada || 'Região'} • MG`}
+                        </p>
+                      </div>
+
+                      <span className="mt-3 text-xs font-semibold text-[#EA580C]">
+                        Acessar ›
+                      </span>
+                    </div>
+                  </article>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* 5. 3 BLOCOS FINAIS COMPACTOS BEM AFASTADOS DAS DICAS E DO RODAPÉ */}
+      <section className="mx-auto max-w-7xl px-3 pt-10 pb-20 sm:px-6 lg:px-8 lg:pt-12 lg:pb-24">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          {/* ANUNCIE GRATUITO */}
+          <div className="flex flex-col justify-between rounded-2xl border border-[#D7E2F0] bg-white p-5 shadow-2xs">
+            <div>
+              <h3 className="text-sm font-extrabold text-[#0A2540] sm:text-base">
+                Anuncie gratuito
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                Divulgue produtos, serviços, imóveis, veículos ou sua empresa para moradores da sua cidade.
+              </p>
+            </div>
+            <div className="mt-4">
+              <Link
+                href="/anunciar"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-b from-[#FF8A3D] via-[#EA580C] to-[#C2410C] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:brightness-105"
+              >
+                <span>Anunciar Grátis</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </div>
+
+          {/* QUER VENDER MAIS RÁPIDO? */}
+          <div className="flex flex-col justify-between rounded-2xl border border-[#D7E2F0] bg-white p-5 shadow-2xs">
+            <div>
+              <h3 className="text-sm font-extrabold text-[#0A2540] sm:text-base">
+                Quer vender mais rápido?
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                Aumente a exposição do seu anúncio e atrair mais clientes.
+              </p>
+            </div>
+            <div className="mt-4">
+              <Link
+                href="/planos"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#2E6BB0] bg-gradient-to-b from-[#1E5AA8] via-[#123F6B] to-[#0A2540] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:brightness-105"
+              >
+                <span>Conhecer planos</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </div>
+
+          {/* AGENDA LOCAL */}
+          <div className="flex flex-col justify-between rounded-2xl border border-[#D7E2F0] bg-white p-5 shadow-2xs">
+            <div>
+              <h3 className="text-sm font-extrabold text-[#0A2540] sm:text-base">
+                Agenda Local
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                Divulgue ou encontre profissionais e empresas.
+              </p>
+            </div>
+            <div className="mt-4">
+              <Link
+                href="/agenda-local"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D7E2F0] bg-gradient-to-b from-white to-[#F2F4F7] px-4 py-2 text-xs font-bold text-[#0A2540] transition hover:border-[#2E6BB0]"
+              >
+                <span>Abrir Agenda</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
 
-function CategoryCard({
-  category,
+function DestaqueAbaRotativaCard({
+  aba,
   cidadeSelecionada,
 }: {
-  category: CategoriaNovidade;
+  aba: AbaDestaque;
   cidadeSelecionada: string;
 }) {
-  const [anunciosCategoria, setAnunciosCategoria] = useState<Anuncio[]>([]);
+  const [anunciosDestaque, setAnunciosDestaque] = useState<Anuncio[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
     let componenteAtivo = true;
 
-    const carregarAnunciosCategoria = async () => {
-      /*
-       * NOVA UNIÃO INFORMA
-       *
-       * Essa categoria utiliza a tabela nova_uniao_informa.
-       * Os dados são convertidos para o mesmo formato dos anúncios,
-       * preservando toda a estrutura visual e a rotação atual do card.
-       */
-      if (category.categoriaBanco === 'Nova União Informa') {
-        const agora = new Date();
-
-        const hojeLocal = new Date(
-          agora.getTime() -
-            agora.getTimezoneOffset() * 60 * 1000
-        )
-          .toISOString()
-          .split('T')[0];
-
-        const { data, error } = await supabase
-          .from('nova_uniao_informa')
-          .select(`
-            id,
-            titulo,
-            imagem_url,
-            publicar_em,
-            encerrar_publicacao_em,
-            destaque,
-            created_at,
-            cidade
-          `)
-          .eq('ativo', true)
-          .lte('publicar_em', hojeLocal)
-          .or(
-            `encerrar_publicacao_em.is.null,encerrar_publicacao_em.gte.${hojeLocal}`
-          )
-          .order('destaque', {
-            ascending: false,
-          })
-          .order('publicar_em', {
-            ascending: false,
-          })
-          .order('created_at', {
-            ascending: false,
-          });
-
-        if (error) {
-          console.error(
-            'Erro ao carregar Nova União Informa:',
-            error
-          );
-
-          if (componenteAtivo) {
-            setAnunciosCategoria([]);
-            setCurrentIndex(0);
-          }
-
-          return;
-        }
-
-        const informativosFiltrados = cidadeSelecionada
-          ? (data || []).filter((informativo) => informativo.cidade === cidadeSelecionada)
-          : data || [];
-
-        const informativosConvertidos: Anuncio[] = informativosFiltrados.map(
-          (informativo) => ({
-            id: informativo.id,
-            titulo: informativo.titulo,
-            nome_loja: 'Informa Cidade',
-            preco: null,
-
-            /*
-             * O campo imagem_url da tabela nova_uniao_informa
-             * é colocado dentro de imagens para continuar usando
-             * a função obterPrimeiraImagem já existente na Home.
-             */
-            imagens: informativo.imagem_url
-              ? [informativo.imagem_url]
-              : [],
-
-            plano_usado: null,
-            categoria: 'Nova União Informa',
-            cidade: informativo.cidade || null,
-            telefone: null,
-            instagram: null,
-            destaque: informativo.destaque,
-          })
-        );
-
-        if (componenteAtivo) {
-          setAnunciosCategoria(informativosConvertidos);
-          setCurrentIndex(0);
-        }
-
-        return;
-      }
-      /*
-       * DIRETO DO PRODUTOR
-       *
-       * O Direto do Produtor possui tabela própria.
-       * A Home deve mostrar somente produtores ativos.
-       */
-      /*
-       * DIRETO DO PRODUTOR
-       *
-       * O Direto do Produtor utiliza a tabela próprio
-       * direto_produtor.
-       */
-      if (category.categoriaBanco === 'Direto do Produtor') {
-        const hoje = new Date()
-          .toISOString()
-          .split('T')[0];
+    const carregarDestaquesDaAba = async () => {
+      if (aba.categoriaBanco === 'Direto do Produtor') {
+        const hoje = new Date().toISOString().split('T')[0];
 
         const { data, error } = await supabase
           .from('direto_produtor')
@@ -1245,65 +1524,43 @@ function CategoryCard({
           `)
           .eq('ativo', true)
           .eq('status', 'Ativo')
-          .or(
-            `data_vencimento.is.null,data_vencimento.gte.${hoje}`
-          )
-          .order('created_at', {
-            ascending: false,
-          });
+          .or(`data_vencimento.is.null,data_vencimento.gte.${hoje}`)
+          .order('created_at', { ascending: false });
 
         if (error) {
-          console.error(
-            'Erro ao carregar Direto do Produtor:',
-            error
-          );
-
+          console.error('Erro ao carregar destaques Direto do Produtor:', error);
           if (componenteAtivo) {
-            setAnunciosCategoria([]);
+            setAnunciosDestaque([]);
             setCurrentIndex(0);
           }
-
           return;
         }
 
-        const produtoresFiltrados = cidadeSelecionada
-          ? (data || []).filter((produtor) => produtor.cidade === cidadeSelecionada)
+        const filtrados = cidadeSelecionada
+          ? (data || []).filter((p) => p.cidade === cidadeSelecionada)
           : data || [];
 
-        const produtoresConvertidos: Anuncio[] =
-          produtoresFiltrados.map((produtor) => ({
-            id: produtor.id,
-            titulo: produtor.produto,
-            nome_loja: produtor.nome_produtor,
-            preco: null,
-
-            imagens: produtor.imagem_url
-              ? [produtor.imagem_url]
-              : [],
-
-            plano_usado: null,
-            categoria: 'Direto do Produtor',
-            cidade: produtor.cidade || null,
-            telefone: produtor.telefone || null,
-            instagram: null,
-            destaque: false,
-          }));
+        const convertidos: Anuncio[] = filtrados.map((produtor) => ({
+          id: produtor.id,
+          titulo: produtor.produto,
+          nome_loja: produtor.nome_produtor,
+          preco: null,
+          imagens: produtor.imagem_url ? [produtor.imagem_url] : [],
+          plano_usado: null,
+          categoria: 'Direto do Produtor',
+          cidade: produtor.cidade || null,
+          telefone: produtor.telefone || null,
+          instagram: null,
+          destaque: true,
+        }));
 
         if (componenteAtivo) {
-          setAnunciosCategoria(
-            produtoresConvertidos
-          );
+          setAnunciosDestaque(convertidos);
           setCurrentIndex(0);
         }
-
         return;
       }
-      /*
-       * DEMAIS CATEGORIAS
-       *
-       * Este é o mesmo carregamento que já existia.
-       * Não foi alterada a tabela, os filtros ou a ordenação.
-       */
+
       const { data, error } = await supabase
         .from('anuncios')
         .select(`
@@ -1314,123 +1571,111 @@ function CategoryCard({
           imagens,
           plano_usado,
           categoria,
-          cidade
+          cidade,
+          telefone,
+          instagram,
+          destaque
         `)
-        .eq('categoria', category.categoriaBanco)
+        .eq('categoria', aba.categoriaBanco)
         .eq('aprovado', true)
         .eq('ativo', true)
-        .order('created_at', {
-          ascending: false,
-        });
+        .order('created_at', { ascending: false });
 
       if (error) {
-        console.error(
-          `Erro ao carregar ${category.nome}:`,
-          error
-        );
-
+        console.error(`Erro ao carregar destaques de ${aba.nome}:`, error);
         if (componenteAtivo) {
-          setAnunciosCategoria([]);
+          setAnunciosDestaque([]);
           setCurrentIndex(0);
         }
-
         return;
       }
 
-      if (componenteAtivo) {
-        const anunciosFiltrados = cidadeSelecionada
-          ? (data || []).filter((anuncio) => anuncio.cidade === cidadeSelecionada)
-          : data || [];
+      const destacadosFiltrados = ((data || []) as Anuncio[]).filter((anuncio) => {
+        const bateCidade = cidadeSelecionada
+          ? anuncio.cidade === cidadeSelecionada
+          : true;
+        return bateCidade && ehAnuncioEmDestaque(anuncio);
+      });
 
-        setAnunciosCategoria(anunciosFiltrados);
+      if (componenteAtivo) {
+        setAnunciosDestaque(destacadosFiltrados);
         setCurrentIndex(0);
       }
     };
 
-    carregarAnunciosCategoria();
+    void carregarDestaquesDaAba();
 
     return () => {
       componenteAtivo = false;
     };
-  }, [category.categoriaBanco, category.nome, cidadeSelecionada]);
+  }, [aba.categoriaBanco, aba.nome, cidadeSelecionada]);
 
-  /*
-   * Mantém a rotação automática já existente.
-   * Também funciona para os informativos porque eles foram
-   * convertidos para o mesmo formato dos anúncios.
-   */
   useEffect(() => {
-    if (anunciosCategoria.length <= 1) {
+    if (anunciosDestaque.length <= 1) {
       return;
     }
 
     const intervalo = window.setInterval(() => {
-      setCurrentIndex(
-        (indiceAtual) =>
-          (indiceAtual + 1) % anunciosCategoria.length
-      );
-    }, 10000);
+      setCurrentIndex((indiceAtual) => (indiceAtual + 1) % anunciosDestaque.length);
+    }, 9000);
 
     return () => {
       window.clearInterval(intervalo);
     };
-  }, [anunciosCategoria.length]);
+  }, [anunciosDestaque.length]);
 
-  const anuncioAtual = anunciosCategoria[currentIndex];
-
+  const anuncioAtual = anunciosDestaque[currentIndex] || null;
   const imagemAtual =
-    obterPrimeiraImagem(anuncioAtual?.imagens) ||
-    category.imagemPadrao;
-
-  const tituloAtual =
-    anuncioAtual?.titulo || category.nome;
-
-  const precoAtual =
-    formatarPreco(anuncioAtual?.preco);
+    obterPrimeiraImagem(anuncioAtual?.imagens) || aba.imagemPadrao;
+  const tituloAtual = anuncioAtual?.titulo || aba.nome;
+  const precoAtual = formatarPreco(anuncioAtual?.preco);
+  const hrefDestino = anuncioAtual
+    ? `${aba.rota}?anuncio=${encodeURIComponent(anuncioAtual.id)}${
+        cidadeSelecionada ? `&cidade=${encodeURIComponent(cidadeSelecionada)}` : ''
+      }`
+    : cidadeSelecionada
+      ? `${aba.rota}?cidade=${encodeURIComponent(cidadeSelecionada)}`
+      : aba.rota;
 
   return (
     <Link
-      href={cidadeSelecionada
-        ? `${category.rota}?cidade=${encodeURIComponent(cidadeSelecionada)}`
-        : category.rota}
-      className="group block"
-      aria-label={`Ver anúncios de ${category.nome}`}
+      href={hrefDestino}
+      className="group block w-full"
+      aria-label={`Destaque em ${aba.nome}: ${tituloAtual}`}
     >
-      <article className="h-[270px] bg-white border border-slate-200 rounded-3xl overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
-        <div className="relative h-44 bg-slate-100 overflow-hidden shrink-0">
+      <article className="flex h-[272px] w-full flex-col overflow-hidden rounded-2xl border border-[#D7E2F0] bg-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+        <div className="relative h-44 w-full shrink-0 overflow-hidden bg-[#F2F4F7]">
           <CardImage
             src={imagemAtual}
             alt={tituloAtual}
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 17vw"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw"
             className="object-cover transition-transform duration-700 group-hover:scale-105"
           />
 
           <span
-            className={`absolute top-3 left-3 ${category.corFaixa} text-white text-[9px] font-bold tracking-wide px-2.5 py-1.5 rounded-lg shadow-md`}
+            className={`absolute top-2.5 left-2.5 ${aba.gradienteFaixa} rounded-md px-2 py-1 text-[9px] font-bold tracking-wide text-white shadow-xs`}
           >
-            {category.faixa}
+            {aba.faixa}
           </span>
         </div>
 
-        <div className="p-4 flex-1 flex flex-col text-left">
-          <h3 className="font-bold text-base leading-snug text-slate-900 line-clamp-2 min-h-[44px]">
+        <div className="flex flex-1 flex-col p-3.5 text-left">
+          <h3 className="line-clamp-2 min-h-[38px] text-sm leading-snug font-bold text-[#0A2540] transition group-hover:text-[#EA580C]">
             {tituloAtual}
           </h3>
 
-          {precoAtual && (
-            <p className="text-orange-600 font-bold text-lg mt-2">
+          {precoAtual ? (
+            <p className="mt-1.5 bg-gradient-to-b from-[#FF8A3D] via-[#EA580C] to-[#C2410C] bg-clip-text text-base font-extrabold text-transparent">
               {precoAtual}
             </p>
-          )}
-
-          {!anuncioAtual && (
-            <p className="text-sm text-slate-500 mt-2">
-              Em breve novos anúncios
+          ) : (
+            <p className="mt-1.5 text-xs text-slate-500">
+              {anuncioAtual ? 'Destaque na região' : 'Ver destaques da categoria'}
             </p>
           )}
 
-          <p className="text-xs text-slate-500 mt-auto pt-2">
-            {anuncioAtual?.cidade || cidadeSelecionada || 'Cidade não informada'} • MG
+          <p className="mt-auto pt-1.5 text-[11px] text-slate-500">
+            {anuncioAtual?.cidade || cidadeSelecionada || 'Todas as cidades'} • MG
           </p>
         </div>
       </article>
@@ -1438,14 +1683,69 @@ function CategoryCard({
   );
 }
 
-function DestaqueRotativoCard({
-  anuncios,
-  posicao,
+function DestaqueComercioDuplo({
+  aba,
+  cidadeSelecionada,
 }: {
-  anuncios: Anuncio[];
-  posicao: number;
+  aba: AbaDestaque;
+  cidadeSelecionada: string;
 }) {
+  const [anuncios, setAnuncios] = useState<Anuncio[]>([]);
   const [indiceRotacao, setIndiceRotacao] = useState(0);
+
+  useEffect(() => {
+    let componenteAtivo = true;
+
+    const carregarAnunciosComercio = async () => {
+      let query = supabase
+        .from('anuncios')
+        .select(`
+          id,
+          titulo,
+          nome_loja,
+          preco,
+          imagens,
+          plano_usado,
+          categoria,
+          cidade,
+          telefone,
+          instagram,
+          destaque
+        `)
+        .eq('categoria', 'Promoções')
+        .eq('aprovado', true)
+        .eq('ativo', true)
+        .order('created_at', { ascending: false });
+
+      if (cidadeSelecionada) {
+        query = query.eq('cidade', cidadeSelecionada);
+      }
+
+      const { data, error } = await query;
+
+      if (error) {
+        console.error('Erro ao carregar anúncios do Comércio Local:', error);
+
+        if (componenteAtivo) {
+          setAnuncios([]);
+          setIndiceRotacao(0);
+        }
+
+        return;
+      }
+
+      if (componenteAtivo) {
+        setAnuncios((data || []) as Anuncio[]);
+        setIndiceRotacao(0);
+      }
+    };
+
+    void carregarAnunciosComercio();
+
+    return () => {
+      componenteAtivo = false;
+    };
+  }, [cidadeSelecionada]);
 
   useEffect(() => {
     if (anuncios.length <= 1) {
@@ -1453,478 +1753,141 @@ function DestaqueRotativoCard({
     }
 
     const intervalo = window.setInterval(() => {
-      setIndiceRotacao((indiceAtual) => {
-        return (indiceAtual + 1) % anuncios.length;
-      });
-    }, 10000);
+      setIndiceRotacao((atual) => atual + 1);
+    }, 9000);
 
     return () => {
       window.clearInterval(intervalo);
     };
   }, [anuncios.length]);
 
-  const temAnuncioNestaPosicao =
-    posicao < anuncios.length;
+  // Card 3: prioriza anúncios destacados.
+  const ordemComDestaque = [
+    ...anuncios.filter((anuncio) => ehAnuncioEmDestaque(anuncio)),
+    ...anuncios.filter((anuncio) => !ehAnuncioEmDestaque(anuncio)),
+  ];
 
-  const anuncioAtual = temAnuncioNestaPosicao
-    ? anuncios[
-        (indiceRotacao + posicao) %
-          anuncios.length
-      ]
-    : null;
+  // Card 6: prioriza anúncios sem destaque.
+  const ordemSemDestaque = [
+    ...anuncios.filter((anuncio) => !ehAnuncioEmDestaque(anuncio)),
+    ...anuncios.filter((anuncio) => ehAnuncioEmDestaque(anuncio)),
+  ];
 
-  /*
-   * CARD VAZIO:
-   * aparece quando ainda não existem seis anúncios com destaque.
-   */
- if (!anuncioAtual) {
+  const anuncioPrincipal =
+    ordemComDestaque.length > 0
+      ? ordemComDestaque[indiceRotacao % ordemComDestaque.length]
+      : null;
+
+  // Procura o próximo anúncio da segunda ordem que não seja
+  // o mesmo anúncio já exibido no card principal.
+  let anuncioSecundario: Anuncio | null = null;
+
+  if (ordemSemDestaque.length > 1 && anuncioPrincipal) {
+    for (let i = 0; i < ordemSemDestaque.length; i++) {
+      const indice =
+        (indiceRotacao + i) % ordemSemDestaque.length;
+
+      const candidato = ordemSemDestaque[indice];
+
+      if (candidato.id !== anuncioPrincipal.id) {
+        anuncioSecundario = candidato;
+        break;
+      }
+    }
+  }
+
+  return (
+    <>
+      {/* CARD 3: DESTACADOS PRIMEIRO */}
+      <DestaqueComercioCardVisual
+        aba={aba}
+        anuncio={anuncioPrincipal}
+        cidadeSelecionada={cidadeSelecionada}
+      />
+
+      {/* CARD 6: SEM DESTAQUE PRIMEIRO - SOMENTE CELULAR E TABLET */}
+      {anuncioSecundario && (
+        <div className="order-last lg:hidden">
+          <DestaqueComercioCardVisual
+            aba={aba}
+            anuncio={anuncioSecundario}
+            cidadeSelecionada={cidadeSelecionada}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
+function DestaqueComercioCardVisual({
+  aba,
+  anuncio,
+  cidadeSelecionada,
+}: {
+  aba: AbaDestaque;
+  anuncio: Anuncio | null;
+  cidadeSelecionada: string;
+}) {
+  const imagemAtual =
+    obterPrimeiraImagem(anuncio?.imagens) || aba.imagemPadrao;
+
+  const tituloAtual = anuncio?.titulo || aba.nome;
+  const precoAtual = formatarPreco(anuncio?.preco);
+
+  const hrefDestino = anuncio
+    ? `${aba.rota}?anuncio=${encodeURIComponent(anuncio.id)}${
+        cidadeSelecionada
+          ? `&cidade=${encodeURIComponent(cidadeSelecionada)}`
+          : ''
+      }`
+    : cidadeSelecionada
+      ? `${aba.rota}?cidade=${encodeURIComponent(cidadeSelecionada)}`
+      : aba.rota;
+
   return (
     <Link
-      href="/planos"
-      className="group block"
-      aria-label="Conhecer planos com destaque"
+      href={hrefDestino}
+      className="group block w-full"
+      aria-label={`Comércio Local: ${tituloAtual}`}
     >
-      <article className="h-[315px] bg-white border border-dashed border-orange-300 rounded-3xl overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
-        <div className="h-36 shrink-0 bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100 flex items-center justify-center">
-          <div className="w-14 h-14 rounded-2xl bg-orange-600 text-white flex items-center justify-center font-black text-lg shadow-lg group-hover:scale-105 transition">
-            CN
-          </div>
+      <article className="flex h-[272px] w-full flex-col overflow-hidden rounded-2xl border border-[#D7E2F0] bg-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+        <div className="relative h-44 w-full shrink-0 overflow-hidden bg-[#F2F4F7]">
+          <CardImage
+            src={imagemAtual}
+            alt={tituloAtual}
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw"
+            className="object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+
+          <span
+            className={`absolute top-2.5 left-2.5 ${aba.gradienteFaixa} rounded-md px-2 py-1 text-[9px] font-bold tracking-wide text-white shadow-xs`}
+          >
+            {aba.faixa}
+          </span>
         </div>
 
-        <div className="p-4 flex-1 flex flex-col text-left">
-          <h3 className="font-bold text-base leading-snug text-slate-900 min-h-[44px]">
-            Sua empresa pode aparecer aqui
+        <div className="flex flex-1 flex-col p-3.5 text-left">
+          <h3 className="line-clamp-2 min-h-[38px] text-sm leading-snug font-bold text-[#0A2540] transition group-hover:text-[#EA580C]">
+            {tituloAtual}
           </h3>
 
-          <p className="text-sm leading-snug text-slate-500 mt-2">
-            Mais visibilidade para seus produtos e serviços.
-          </p>
+          {precoAtual ? (
+            <p className="mt-1.5 bg-gradient-to-b from-[#FF8A3D] via-[#EA580C] to-[#C2410C] bg-clip-text text-base font-extrabold text-transparent">
+              {precoAtual}
+            </p>
+          ) : (
+            <p className="mt-1.5 text-xs text-slate-500">
+              {anuncio ? 'Destaque na região' : 'Ver anúncios do comércio local'}
+            </p>
+          )}
 
-          <span className="text-orange-600 font-semibold text-sm mt-auto">
-            Conhecer planos →
-          </span>
+          <p className="mt-auto pt-1.5 text-[11px] text-slate-500">
+            {anuncio?.cidade || cidadeSelecionada || 'Todas as cidades'} • MG
+          </p>
         </div>
       </article>
     </Link>
   );
-}
-
-  const imagem =
-    obterPrimeiraImagem(anuncioAtual.imagens) ||
-    '/images/nova-uniao.jpg';
-
-  const precoFormatado =
-    formatarPreco(anuncioAtual.preco);
-
-  const rotaCategoria =
-    obterRotaCategoria(anuncioAtual.categoria);
-
-  const linkAnuncio =
-    `${rotaCategoria}?anuncio=${anuncioAtual.id}`;
-
-  const telefoneLimpo =
-    anuncioAtual.telefone?.replace(/\D/g, '') || '';
-
-  const whatsapp = telefoneLimpo
-    ? `https://wa.me/55${telefoneLimpo}`
-    : null;
-
-  const usuarioInstagram =
-    anuncioAtual.instagram
-      ?.replace('@', '')
-      .trim() || '';
-
-  const instagram = usuarioInstagram
-    ? `https://instagram.com/${usuarioInstagram}`
-    : null;
-
-  return (
-    <article
-      className="
-        h-[315px]
-        bg-white
-        border
-        border-slate-200
-        rounded-3xl
-        overflow-hidden
-        flex
-        flex-col
-        hover:shadow-xl
-        hover:-translate-y-1
-        transition-all
-        duration-300
-      "
-    >
-      {/* FOTO DO ANÚNCIO */}
-      <Link
-        href={linkAnuncio}
-        className="group block shrink-0"
-        aria-label={`Abrir anúncio: ${anuncioAtual.titulo}`}
-      >
-        <div className="relative h-40 bg-slate-100 overflow-hidden">
-          <CardImage
-            src={imagem}
-            alt={anuncioAtual.titulo}
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 17vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-700"
-          />
-
-          <span
-            className="
-              absolute
-              top-3
-              left-3
-              bg-orange-600
-              text-white
-              text-[9px]
-              font-bold
-              tracking-wide
-              px-2.5
-              py-1.5
-              rounded-lg
-              shadow-md
-            "
-          >
-            DESTAQUE
-          </span>
-        </div>
-      </Link>
-
-      {/* CONTEÚDO */}
-      <div className="p-3 flex-1 flex flex-col text-left min-h-0">
-        <p
-          className="
-            text-[11px]
-            font-semibold
-            uppercase
-            tracking-wide
-            text-orange-600
-            line-clamp-1
-          "
-        >
-          {anuncioAtual.nome_loja || 'Anunciante'}
-        </p>
-
-        <Link href={linkAnuncio}>
-          <h3
-            className="
-              font-bold
-              text-sm
-              leading-snug
-              text-slate-900
-              line-clamp-2
-              min-h-[38px]
-              mt-1
-              hover:text-orange-600
-              transition
-            "
-          >
-            {anuncioAtual.titulo}
-          </h3>
-        </Link>
-
-        {precoFormatado && (
-          <p className="font-extrabold text-lg leading-none text-orange-600 mt-1">
-            {precoFormatado}
-          </p>
-        )}
-
-        <div className="mt-auto">
-          <p className="text-[11px] text-slate-500 mb-2">
-            {anuncioAtual.cidade || 'Cidade não informada'} • MG
-          </p>
-
-          {(whatsapp || instagram) && (
-            <div className="flex gap-2">
-              {whatsapp && (
-                <a
-                  href={whatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Conversar pelo WhatsApp"
-                  className="
-                    flex-1
-                    min-w-0
-                    h-8
-                    bg-green-600
-                    hover:bg-green-700
-                    text-white
-                    rounded-lg
-                    flex
-                    items-center
-                    justify-center
-                    gap-1.5
-                    text-[11px]
-                    font-semibold
-                    transition
-                  "
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    className="w-3.5 h-3.5 fill-current shrink-0"
-                  >
-                    <path d="M12.04 2a9.84 9.84 0 0 0-8.43 14.91L2 22l5.22-1.57A9.99 9.99 0 1 0 12.04 2Zm0 17.98a8.05 8.05 0 0 1-4.1-1.12l-.29-.17-3.1.93.94-3.02-.19-.31A7.94 7.94 0 1 1 12.04 20Zm4.4-5.95c-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.4 1.37.51.58.18 1.1.16 1.51.1.46-.07 1.43-.59 1.63-1.15.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z" />
-                  </svg>
-
-                  <span>WhatsApp</span>
-                </a>
-              )}
-
-              {instagram && (
-                <a
-                  href={instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Abrir Instagram"
-                  className="
-                    flex-1
-                    min-w-0
-                    h-8
-                    bg-pink-600
-                    hover:bg-pink-700
-                    text-white
-                    rounded-lg
-                    flex
-                    items-center
-                    justify-center
-                    gap-1.5
-                    text-[11px]
-                    font-semibold
-                    transition
-                  "
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    className="w-3.5 h-3.5 fill-none stroke-current stroke-2 shrink-0"
-                  >
-                    <rect
-                      x="3"
-                      y="3"
-                      width="18"
-                      height="18"
-                      rx="5"
-                    />
-                    <circle cx="12" cy="12" r="4" />
-                    <circle
-                      cx="17.5"
-                      cy="6.5"
-                      r="1"
-                      className="fill-current stroke-none"
-                    />
-                  </svg>
-
-                  <span>Instagram</span>
-                </a>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function ProfissionalRotativoCard({
-  profissionais,
-  posicao,
-}: {
-  profissionais: Profissional[];
-  posicao: number;
-}) {
-  const [indiceRotacao, setIndiceRotacao] = useState(0);
-
-  useEffect(() => {
-    if (profissionais.length <= 1) {
-      return;
-    }
-
-    const intervalo = window.setInterval(() => {
-      setIndiceRotacao((indiceAtual) => {
-        return (indiceAtual + 1) % profissionais.length;
-      });
-    }, 10000);
-
-    return () => {
-      window.clearInterval(intervalo);
-    };
-  }, [profissionais.length]);
-
-  const temProfissionalNestaPosicao =
-    posicao < profissionais.length;
-
-  const profissionalAtual = temProfissionalNestaPosicao
-    ? profissionais[
-        (indiceRotacao + posicao) %
-          profissionais.length
-      ]
-    : null;
-
-  /*
-   * CARD VAZIO
-   * Aparece quando ainda existem menos de seis profissionais.
-   */
-  if (!profissionalAtual) {
-    return (
-      <Link
-        href="/agenda-local/cadastro"
-        className="group block"
-        aria-label="Cadastrar serviço na Agenda Local"
-      >
-        <article className="h-[315px] bg-white border border-dashed border-emerald-300 rounded-3xl overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
-          <div className="h-36 shrink-0 bg-gradient-to-br from-emerald-50 via-teal-50 to-emerald-100 flex items-center justify-center">
-            <div className="w-14 h-14 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-black text-sm shadow-lg group-hover:scale-105 transition">
-              AL
-            </div>
-          </div>
-
-          <div className="p-4 flex-1 flex flex-col text-left">
-            <h3 className="font-bold text-base leading-snug text-slate-900 min-h-[44px]">
-              Cadastre seu serviço
-            </h3>
-
-            <p className="text-sm leading-snug text-slate-500 mt-2">
-              Seja encontrado por moradores da sua cidade.
-            </p>
-
-            <span className="text-emerald-600 font-semibold text-sm mt-auto">
-              Entrar na Agenda Local →
-            </span>
-          </div>
-        </article>
-      </Link>
-    );
-  }
-
-  const telefoneLimpo =
-    profissionalAtual.whatsapp?.replace(/\D/g, '') || '';
-
-  const whatsapp = telefoneLimpo
-    ? `https://wa.me/55${telefoneLimpo}`
-    : null;
-
-  const usuarioInstagram =
-    profissionalAtual.instagram
-      ?.replace('@', '')
-      .trim() || '';
-
-  const instagram = usuarioInstagram
-    ? `https://instagram.com/${usuarioInstagram}`
-    : null;
-
-  const foto =
-    profissionalAtual.foto_url ||
-    '/images/nova-uniao.jpg';
-
-  return (
-    <article className="h-[315px] bg-white border border-slate-200 rounded-3xl overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
-      {/* FOTO */}
-      <Link
-        href={`/agenda-local?profissional=${profissionalAtual.id}`}
-        className="group block shrink-0"
-        aria-label={`Ver profissional: ${profissionalAtual.nome_completo}`}
-      >
-        <div className="relative h-36 bg-slate-100 overflow-hidden">
-          <CardImage
-            src={foto}
-            alt={profissionalAtual.nome_completo}
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 17vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-700"
-          />
-
-          <span className="absolute top-3 left-3 bg-emerald-600 text-white text-[9px] font-bold tracking-wide px-2.5 py-1.5 rounded-lg shadow-md">
-            AGENDA LOCAL
-          </span>
-        </div>
-      </Link>
-
-      {/* CONTEÚDO */}
-      <div className="p-3 flex-1 flex flex-col text-left min-h-0">
-        <Link
-          href={`/agenda-local?profissional=${profissionalAtual.id}`}
-        >
-          <h3 className="font-bold text-base leading-snug text-slate-900 line-clamp-2 min-h-[38px] hover:text-emerald-600 transition">
-            {profissionalAtual.nome_completo}
-          </h3>
-        </Link>
-
-        <p className="text-sm font-semibold text-emerald-600 line-clamp-1 mt-1">
-          {profissionalAtual.profissao}
-        </p>
-
-        <p className="text-[11px] text-slate-500 mt-2">
-          {profissionalAtual.cidade || 'Cidade não informada'} • MG
-        </p>
-
-        <div className="mt-auto">
-          {(whatsapp || instagram) && (
-            <div className="flex gap-2 mt-3">
-              {whatsapp && (
-                <a
-                  href={whatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Conversar com ${profissionalAtual.nome_completo} pelo WhatsApp`}
-                  className="flex-1 min-w-0 h-8 bg-green-600 hover:bg-green-700 text-white rounded-lg flex items-center justify-center gap-1.5 text-[11px] font-semibold transition"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    className="w-3.5 h-3.5 fill-current shrink-0"
-                  >
-                    <path d="M12.04 2a9.84 9.84 0 0 0-8.43 14.91L2 22l5.22-1.57A9.99 9.99 0 1 0 12.04 2Zm0 17.98a8.05 8.05 0 0 1-4.1-1.12l-.29-.17-3.1.93.94-3.02-.19-.31A7.94 7.94 0 1 1 12.04 20Zm4.4-5.95c-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.4 1.37.51.58.18 1.1.16 1.51.1.46-.07 1.43-.59 1.63-1.15.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z" />
-                  </svg>
-
-                  <span>WhatsApp</span>
-                </a>
-              )}
-
-              {instagram && (
-                <a
-                  href={instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Abrir Instagram de ${profissionalAtual.nome_completo}`}
-                  className="flex-1 min-w-0 h-8 bg-pink-600 hover:bg-pink-700 text-white rounded-lg flex items-center justify-center gap-1.5 text-[11px] font-semibold transition"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    className="w-3.5 h-3.5 fill-none stroke-current stroke-2 shrink-0"
-                  >
-                    <rect
-                      x="3"
-                      y="3"
-                      width="18"
-                      height="18"
-                      rx="5"
-                    />
-
-                    <circle
-                      cx="12"
-                      cy="12"
-                      r="4"
-                    />
-
-                    <circle
-                      cx="17.5"
-                      cy="6.5"
-                      r="1"
-                      className="fill-current stroke-none"
-                    />
-                  </svg>
-
-                  <span>Instagram</span>
-                </a>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    </article>
-  );
-
 }
 
 function CardImage({
@@ -1950,6 +1913,7 @@ function CardImage({
       src={imagemExibida}
       alt={alt}
       fill
+      unoptimized
       sizes={sizes}
       className={className}
       onError={() => {
