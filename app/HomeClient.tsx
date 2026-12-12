@@ -102,14 +102,42 @@ type AbaDestaque = {
   imagemPadrao: string;
 };
 
-const pilulasCategorias: { label: string; href: string }[] = [
-  { label: 'Informa Cidade', href: '/nova-uniao-informa' },
-  { label: 'Morar & Construir', href: '/morar-construir' },
-  { label: 'Motores & Rodas', href: '/motores-rodas' },
-  { label: 'Comércio Local', href: '/promocoes' },
-  { label: 'Direto do Produtor', href: '/direto-do-produtor' },
-  { label: 'Onde é o Rolê?', href: '/onde-role' },
-  { label: 'Agenda Local', href: '/agenda-local' },
+const pilulasCategorias = [
+  {
+    href: '/nova-uniao-informa',
+    label: 'Informa Cidade',
+    subtitulo: 'Notícias e informações',
+  },
+  {
+    href: '/morar-construir',
+    label: 'Morar & Construir',
+    subtitulo: 'Imóveis, lotes e fazendas',
+  },
+  {
+    href: '/motores-rodas',
+    label: 'Motores & Rodas',
+    subtitulo: 'Veículos e serviços',
+  },
+  {
+    href: '/promocoes',
+    label: 'Comércio Local',
+    subtitulo: 'Lojas, produtos e promoções',
+  },
+  {
+    href: '/direto-do-produtor',
+    label: 'Direto do Produtor',
+    subtitulo: 'Produtos direto de quem faz',
+  },
+  {
+    href: '/onde-role',
+    label: 'Onde é o Rolê?',
+    subtitulo: 'Eventos e diversão',
+  },
+  {
+    href: '/agenda-local',
+    label: 'Agenda Local',
+    subtitulo: 'Encontre profissionais',
+  },
 ];
 
 const abasDestaque: AbaDestaque[] = [
@@ -830,11 +858,12 @@ export default function Home() {
                   Anunciar Grátis
                 </Link>
 
-                <Link
+              <Link
                   href="/planos"
+                  style={{ color: '#0A2540' }}
                   className="inline-flex h-10 items-center justify-center rounded-xl border border-[#D7E2F0] bg-white px-5 text-xs font-semibold text-[#0A2540] transition hover:bg-[#F2F4F7] sm:text-sm"
                 >
-                  Ver Planos
+                  Destaque seu negócio
                 </Link>
               </div>
             </div>
@@ -956,21 +985,26 @@ export default function Home() {
         </div>
       </section>
 
-      {/* --- ACESSO RÁPIDO CATEGORIAS --- (RÓTULO SOMENTE NO CELULAR; NO COMPUTADOR TODOS VISÍVEIS DIRETO) */}
-      <section className="mx-auto max-w-7xl px-3 pt-4 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-[#D7E2F0] bg-white px-3.5 py-3 shadow-2xs sm:px-5">
-          <p className="mb-2.5 text-center text-[11px] font-extrabold tracking-[0.16em] text-[#0A2540] uppercase sm:hidden">
-            --- ACESSO RÁPIDO CATEGORIAS ---
+    {/* --- ACESSO RÁPIDO CATEGORIAS (METÁLICO PRATEADO COM SUBTÍTULOS) --- */}
+      <section className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8">
+        <div className="rounded-2xl border border-[#B8C2CE] bg-gradient-to-b from-[#FFFFFF] via-[#EEF2F6] to-[#DCE2EA] px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_10px_rgba(15,23,42,0.06)] sm:px-6">
+          <p className="mb-3 text-center text-xs font-extrabold tracking-[0.12em] text-[#0A2540] uppercase sm:text-sm">
+            O que você procura hoje?
           </p>
 
-          <div className="flex items-center gap-2.5 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center sm:overflow-visible sm:pb-0">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-7">
             {pilulasCategorias.map((pilula) => (
               <Link
                 key={pilula.href}
                 href={`${pilula.href}${queryCidade}`}
-                className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full border border-[#D7E2F0] bg-[#F2F4F7] px-4 py-2 text-xs font-bold text-[#0A2540] transition hover:border-[#2E6BB0] hover:bg-white hover:text-[#EA580C] sm:text-sm"
+                className="group flex flex-col items-center justify-center rounded-xl border border-[#9AA5B4] bg-gradient-to-b from-[#FFFFFF] via-[#E9EEF4] to-[#C8D1DC] px-3 py-2.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_5px_rgba(15,23,42,0.1)] transition hover:-translate-y-0.5 hover:border-[#EA580C] hover:from-[#FFFFFF] hover:via-[#F3F6F9] hover:to-[#D5DDE7]"
               >
-                {pilula.label}
+                <span className="text-xs font-extrabold text-[#0A2540] transition-colors group-hover:text-[#EA580C] sm:text-sm">
+                  {pilula.label}
+                </span>
+                <span className="mt-0.5 line-clamp-2 text-[11px] leading-tight font-medium text-slate-600">
+                  {pilula.subtitulo}
+                </span>
               </Link>
             ))}
           </div>
@@ -978,24 +1012,15 @@ export default function Home() {
       </section>
 
       {/* 1. DESTAQUES (5 CARDS ROTATIVOS POR CATEGORIA) */}
-      <section className="mx-auto max-w-7xl px-3 py-8 sm:px-6 lg:px-8">
-        <div className="mb-4 flex items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold text-[#0A2540] sm:text-3xl">
-              Destaques
-            </h2>
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mb-4">
+          <h2 className="text-2xl font-bold text-[#0A2540] sm:text-3xl">
+            Destaques
+          </h2>
 
-            <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">
-              Anúncios em destaque e planos de visibilidade por categoria.
-            </p>
-          </div>
-
-          <Link
-            href="/planos"
-            className="shrink-0 text-xs font-semibold text-[#EA580C] transition hover:text-[#C2410C] sm:text-sm"
-          >
-            Conhecer planos →
-          </Link>
+          <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">
+            Clique na foto da categoria desejada e veja todos os anúncios.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
@@ -1643,7 +1668,7 @@ function DestaqueAbaRotativaCard({
       className="group block w-full"
       aria-label={`Destaque em ${aba.nome}: ${tituloAtual}`}
     >
-      <article className="flex h-[272px] w-full flex-col overflow-hidden rounded-2xl border border-[#D7E2F0] bg-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+      <article className="flex h-full min-h-[292px] w-full flex-col overflow-hidden rounded-2xl border border-[#D7E2F0] bg-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
         <div className="relative h-44 w-full shrink-0 overflow-hidden bg-[#F2F4F7]">
           <CardImage
             src={imagemAtual}
@@ -1660,7 +1685,7 @@ function DestaqueAbaRotativaCard({
         </div>
 
         <div className="flex flex-1 flex-col p-3.5 text-left">
-          <h3 className="line-clamp-2 min-h-[38px] text-sm leading-snug font-bold text-[#0A2540] transition group-hover:text-[#EA580C]">
+         <h3 className="line-clamp-2 text-sm leading-snug font-bold text-[#0A2540] transition group-hover:text-[#EA580C]">
             {tituloAtual}
           </h3>
 
@@ -1850,7 +1875,7 @@ function DestaqueComercioCardVisual({
       className="group block w-full"
       aria-label={`Comércio Local: ${tituloAtual}`}
     >
-      <article className="flex h-[272px] w-full flex-col overflow-hidden rounded-2xl border border-[#D7E2F0] bg-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+      <article className="flex h-full min-h-[292px] w-full flex-col overflow-hidden rounded-2xl border border-[#D7E2F0] bg-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
         <div className="relative h-44 w-full shrink-0 overflow-hidden bg-[#F2F4F7]">
           <CardImage
             src={imagemAtual}
@@ -1867,7 +1892,7 @@ function DestaqueComercioCardVisual({
         </div>
 
         <div className="flex flex-1 flex-col p-3.5 text-left">
-          <h3 className="line-clamp-2 min-h-[38px] text-sm leading-snug font-bold text-[#0A2540] transition group-hover:text-[#EA580C]">
+          <h3 className="line-clamp-2 text-sm leading-snug font-bold text-[#0A2540] transition group-hover:text-[#EA580C]">
             {tituloAtual}
           </h3>
 

@@ -54,7 +54,13 @@ export default function Header() {
   };
 
   return (
-    <header className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+    <header
+  className={`sticky top-0 z-50 border-b transition-all ${
+    isHome
+      ? 'border-[#AEB7C2] bg-gradient-to-b from-[#FFFFFF] via-[#E8ECF0] to-[#CFD6DF] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_12px_rgba(15,23,42,0.08)]'
+      : 'border-gray-200 bg-white shadow-sm'
+  }`}
+>
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between min-h-20 gap-3">
           {/* LOGO */}
