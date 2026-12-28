@@ -20,7 +20,7 @@ export default function Footer() {
               aria-label="Ir para a página inicial"
             >
               <img
-                src="/conecta-cidade-app.png"
+                src="/conecta-cidade-app.webp"
                 alt="Conecta Cidade"
                 className="w-12 h-12 rounded-2xl object-cover shadow-md"
               />

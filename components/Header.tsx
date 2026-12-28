@@ -71,7 +71,7 @@ export default function Header() {
             aria-label="Ir para a página inicial"
           >
             <img
-              src="/conecta-cidade-app.png"
+              src="/conecta-cidade-app.webp"
               alt="Conecta Cidade"
               className="w-11 h-11 md:w-12 md:h-12 rounded-2xl object-cover shadow-md"
             />

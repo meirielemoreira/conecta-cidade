@@ -13,7 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "portrait",
     icons: [
       {
-        src: "/conecta-cidade-app.png",
+        src: "/conecta-cidade-app.webp",
         sizes: "1254x1254",
         type: "image/png",
         purpose: "any",

@@ -147,7 +147,7 @@ const abasDestaque: AbaDestaque[] = [
     rota: '/morar-construir',
     faixa: 'MORAR & CONSTRUIR',
     gradienteFaixa: 'bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600',
-    imagemPadrao: '/images/categorias/morar-construir.png',
+    imagemPadrao: '/images/categorias/morar-construir.webp',
   },
   {
     nome: 'Motores & Rodas',
@@ -155,7 +155,7 @@ const abasDestaque: AbaDestaque[] = [
     rota: '/motores-rodas',
     faixa: 'MOTORES & RODAS',
     gradienteFaixa: 'bg-gradient-to-r from-red-700 via-red-600 to-rose-600',
-    imagemPadrao: '/images/categorias/motores-rodas.png',
+    imagemPadrao: '/images/categorias/motores-rodas.webp',
   },
   {
     nome: 'Comércio Local',
@@ -163,7 +163,7 @@ const abasDestaque: AbaDestaque[] = [
     rota: '/promocoes',
     faixa: 'COMÉRCIO LOCAL',
     gradienteFaixa: 'bg-gradient-to-r from-[#C2410C] via-[#EA580C] to-[#FF8A3D]',
-    imagemPadrao: '/images/categorias/promocoes.png',
+    imagemPadrao: '/images/categorias/promocoes.webp',
   },
   {
     nome: 'Onde é o Rolê',
@@ -171,7 +171,7 @@ const abasDestaque: AbaDestaque[] = [
     rota: '/onde-role',
     faixa: 'ONDE É O ROLÊ',
     gradienteFaixa: 'bg-gradient-to-r from-purple-700 via-purple-600 to-fuchsia-600',
-    imagemPadrao: '/images/categorias/onde-role.png',
+    imagemPadrao: '/images/categorias/onde-role.webp',
   },
   {
     nome: 'Direto do Produtor',
@@ -179,7 +179,7 @@ const abasDestaque: AbaDestaque[] = [
     rota: '/direto-do-produtor',
     faixa: 'DIRETO DO PRODUTOR',
     gradienteFaixa: 'bg-gradient-to-r from-emerald-800 via-green-700 to-teal-600',
-    imagemPadrao: '/images/categorias/direto-do-produtor.png',
+    imagemPadrao: '/images/categorias/direto-do-produtor.webp',
   },
 ];
 

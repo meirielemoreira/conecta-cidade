@@ -107,7 +107,7 @@ return (
         className="inline-flex items-center gap-2.5 rounded-full border border-white/30 bg-[#0A2540]/80 py-1.5 pr-4 pl-2 text-left text-white shadow-lg backdrop-blur-md transition hover:border-[#FF8A3D] hover:bg-[#0A2540]"
       >
         <img
-          src="/conecta-cidade-app.png"
+          src="/conecta-cidade-app.webp"
           alt="Conecta Cidade"
           className="h-7 w-7 shrink-0 rounded-full object-cover shadow-xs"
         />
