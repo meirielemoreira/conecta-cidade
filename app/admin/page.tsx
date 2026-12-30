@@ -226,18 +226,20 @@ export default function AdminPage() {
    * LOGIN COM GOOGLE
    * =========================================================
    */
-  const entrarComGoogle = async () => {
+   const entrarComGoogle = async () => {
     setLoginError('');
+
+    const origem = window.location.origin;
+
+    const redirectTo =
+      `${origem}/auth/callback` +
+      `?next=${encodeURIComponent('/admin')}`;
 
     const { error } =
       await supabase.auth.signInWithOAuth({
         provider: 'google',
-
         options: {
-          redirectTo:
-            typeof window !== 'undefined'
-              ? `${window.location.origin}/admin`
-              : undefined,
+          redirectTo,
         },
       });
 

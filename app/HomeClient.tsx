@@ -912,6 +912,7 @@ export default function Home() {
                         alt={bannerHeroAtual.titulo}
                         sizes="(max-width: 1024px) 100vw, 560px"
                         className="object-contain bg-white"
+                        priority={indiceBannerHero === 0}
                       />
                     </Link>
 
@@ -1920,11 +1921,13 @@ function CardImage({
   alt,
   sizes,
   className,
+  priority = false,
 }: {
   src: string;
   alt: string;
   sizes: string;
   className?: string;
+  priority?: boolean;
 }) {
   const imagemFallback = '/images/nova-uniao.jpg';
   const [imagemExibida, setImagemExibida] = useState(src);
@@ -1939,6 +1942,7 @@ function CardImage({
       alt={alt}
       fill
       unoptimized
+      preload={priority}
       sizes={sizes}
       className={className}
       onError={() => {
